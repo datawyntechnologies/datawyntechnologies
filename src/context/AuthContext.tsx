@@ -14,8 +14,30 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const TOKEN_STORAGE_KEY = 'datawyn.admin.token';
+
+function readStoredToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function storeToken(token: string | null): void {
+  try {
+    if (token) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Storage unavailable (private mode etc.) — session still works in-memory.
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [token, setToken] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(readStoredToken);
   const [status, setStatus] = useState<AdminAuthStatus & { dbMode?: string }>({
     configuredViaEnv: false,
     initialized: true,
@@ -36,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setStatus(nextStatus);
         if (!nextStatus.authenticated && token) {
           setToken(null);
+          storeToken(null);
         }
       }
     } finally {
@@ -58,6 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { ok: false, error: body.error || 'Authentication failed.' };
     }
     setToken(body.token);
+    storeToken(body.token);
     setStatus((prev) => ({
       ...prev,
       authenticated: true,
@@ -78,6 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { ok: false, error: body.error || 'Unable to claim admin access.' };
     }
     setToken(body.token);
+    storeToken(body.token);
     setStatus((prev) => ({
       ...prev,
       authenticated: true,
@@ -89,6 +114,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(() => {
     setToken(null);
+    storeToken(null);
     setStatus((prev) => ({ ...prev, authenticated: false }));
   }, []);
 

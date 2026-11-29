@@ -13,19 +13,6 @@ const DEFAULT_SERVICE_OPTIONS = [
   'Full-Stack Platform Architecture',
 ];
 
-const BUDGET_OPTIONS = [
-  '$15,000 – $30,000',
-  '$30,000 – $65,000',
-  '$65,000 – $120,000',
-  '$120,000+',
-];
-
-const TIMELINE_OPTIONS = [
-  'Immediate (2–4 weeks)',
-  'This Quarter (1–3 months)',
-  'Planning / Roadmap (3–6 months)',
-];
-
 export function ContactPage() {
   const { data } = useAgency();
   const [searchParams] = useSearchParams();
@@ -43,8 +30,6 @@ export function ContactPage() {
   const [serviceInterest, setServiceInterest] = useState(
     preselectedService || DEFAULT_SERVICE_OPTIONS[0]
   );
-  const [budget, setBudget] = useState(BUDGET_OPTIONS[1]);
-  const [timeline, setTimeline] = useState(TIMELINE_OPTIONS[1]);
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,8 +59,6 @@ export function ContactPage() {
           company,
           phone,
           serviceInterest,
-          budget,
-          timeline,
           message,
         }),
       });
@@ -251,41 +234,6 @@ export function ContactPage() {
                         </option>
                       ))}
                     </select>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-medium text-[#262626]">
-                        Estimated Budget
-                      </label>
-                      <select
-                        value={budget}
-                        onChange={(e) => setBudget(e.target.value)}
-                        className="mt-1.5 h-11 w-full border border-[#D4D4D4] bg-white px-3.5 text-base sm:text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
-                      >
-                        {BUDGET_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-[#262626]">
-                        Target Timeline
-                      </label>
-                      <select
-                        value={timeline}
-                        onChange={(e) => setTimeline(e.target.value)}
-                        className="mt-1.5 h-11 w-full border border-[#D4D4D4] bg-white px-3.5 text-base sm:text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
-                      >
-                        {TIMELINE_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
                   </div>
 
                   <div>

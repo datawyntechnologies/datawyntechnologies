@@ -21,47 +21,47 @@ function TeamMemberCard({ member }: { member: TeamMemberRecord }) {
   const socials = [
     member.socials.linkedin
       ? {
-          key: 'linkedin',
-          label: `${member.name} on LinkedIn`,
-          href: member.socials.linkedin,
-          icon: (
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
-            </svg>
-          ),
-        }
+        key: 'linkedin',
+        label: `${member.name} on LinkedIn`,
+        href: member.socials.linkedin,
+        icon: (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+          </svg>
+        ),
+      }
       : null,
     member.socials.github
       ? {
-          key: 'github',
-          label: `${member.name} on GitHub`,
-          href: member.socials.github,
-          icon: (
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-              <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33c.85 0 1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z" />
-            </svg>
-          ),
-        }
+        key: 'github',
+        label: `${member.name} on GitHub`,
+        href: member.socials.github,
+        icon: (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+            <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33c.85 0 1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z" />
+          </svg>
+        ),
+      }
       : null,
     member.socials.website
       ? {
-          key: 'website',
-          label: `${member.name} portfolio`,
-          href: member.socials.website,
-          icon: <Globe className="h-3.5 w-3.5" aria-hidden="true" />,
-        }
+        key: 'website',
+        label: `${member.name} portfolio`,
+        href: member.socials.website,
+        icon: <Globe className="h-3.5 w-3.5" aria-hidden="true" />,
+      }
       : null,
     member.socials.x
       ? {
-          key: 'x',
-          label: `${member.name} on X`,
-          href: member.socials.x,
-          icon: (
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-            </svg>
-          ),
-        }
+        key: 'x',
+        label: `${member.name} on X`,
+        href: member.socials.x,
+        icon: (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        ),
+      }
       : null,
   ].filter(Boolean) as { key: string; label: string; href: string; icon: React.ReactNode }[];
 
@@ -265,7 +265,7 @@ export function AboutPage() {
 
       const depths = [22, 30, 34, 24];
       quickToRef.current = heroCursorInnerRef.current.map((el, i) => {
-        if (!el) return { x: () => {}, y: () => {}, depth: 0 };
+        if (!el) return { x: () => { }, y: () => { }, depth: 0 };
         return {
           x: gsap.quickTo(el, 'x', { duration: 0.65, ease: 'power3.out' }),
           y: gsap.quickTo(el, 'y', { duration: 0.65, ease: 'power3.out' }),
@@ -657,7 +657,7 @@ export function AboutPage() {
 
   const studioFacts = [
     { value: company.foundedYear, label: `Founded in ${company.city}` },
-    { value: '96%', label: 'Multi-Year Client Retention' },
+    { value: '96%', label: 'Multi- Client Retention' },
     { value: '64+', label: 'Vertical Platforms Shipped' },
     { value: '$42M+', label: 'Automated Billing Volume' },
   ];
@@ -723,15 +723,16 @@ export function AboutPage() {
                 Est. {company.foundedYear} · {company.city}
               </p>
               <h1 className="about-hero-stagger mt-3.5 sm:mt-6 font-display text-[clamp(2.35rem,9.5vw,6rem)] font-bold leading-[0.92] tracking-[-0.04em] text-[#0A0A0A] text-balance">
-                Built as one{' '}
+                Ideas into{' '}
                 <span className="font-editorial font-normal italic text-[#525252]">
-                  unified
+                  digital
                 </span>
                 <br />
-                studio.
+                reality.
               </h1>
+
               <p className="about-hero-stagger mx-auto mt-4 sm:mt-7 max-w-xs sm:max-w-xl text-xs sm:text-lg leading-relaxed text-[#404040]">
-                {company.brandName} unites software architecture and commercial growth under one roof.
+                {company.brandName} create websites, software, and digital solutions that help businesses grow.
               </p>
               <div className="about-hero-stagger mt-6 sm:mt-9 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4">
                 <Link
@@ -761,10 +762,10 @@ export function AboutPage() {
           <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-6 sm:py-24 lg:px-10 lg:py-32">
             <Reveal className="max-w-4xl">
               <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#737373]">
-                Our Thesis
+                Our Story
               </p>
               <h2 className="mt-4 font-display text-[clamp(1.85rem,4.4vw,3.6rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[#0A0A0A] text-balance">
-                Marketing agencies rarely understand data architecture. Software shops rarely understand customer economics.
+                We turn ideas into digital solutions that help businesses grow.
               </h2>
             </Reveal>
 
@@ -782,13 +783,13 @@ export function AboutPage() {
               <Reveal delay={0.08} className="flex flex-col justify-between space-y-6 lg:col-span-5">
                 <div className="space-y-5">
                   <p className="text-base sm:text-lg leading-[1.7] text-[#262626]">
-                    Founded in {company.foundedYear} in {company.city}, {company.brandName} closes that divide. We design, engineer, and grow high-trust digital systems with one accountable team.
+                    {company.brandName} helps businesses build a strong digital presence with smart, reliable, and creative solutions.
                   </p>
                   <p className="text-sm sm:text-base leading-[1.7] text-[#525252]">
-                    Every commerce storefront, construction tender portal, institutional hub, custom CRM, and technical SEO program is crafted directly by senior architects, product designers, and acquisition strategists.
+                    From websites and e-commerce platforms to custom CRM systems and digital branding, we bring everything together to make your business work better.
                   </p>
                   <p className="text-sm sm:text-base leading-[1.7] text-[#525252]">
-                    No junior delegation layers, no fragmented vendor blame, and no aesthetic flourishes detached from commercial throughput.
+                    Our goal is simple: understand your needs, create the right solutions, and help your business grow with technology.
                   </p>
                 </div>
 
@@ -831,18 +832,18 @@ export function AboutPage() {
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Desktop Sticky Principle Navigator */}
             <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
-              
-<p className="text-xs font-medium uppercase tracking-[0.16em] text-[#A3A3A3]">
-  The Datawyn Approach
-</p>
 
-<h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.06] tracking-[-0.03em] text-white text-balance">
-  Turning business challenges into digital possibilities.
-</h2>
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#A3A3A3]">
+                The Datawyn Approach
+              </p>
 
-<p className="mt-4 text-sm sm:text-base leading-relaxed text-[#B3B3B3]">
-  Three core principles that guide how we plan, build, and grow digital solutions for businesses.
-</p>
+              <h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.06] tracking-[-0.03em] text-white text-balance">
+                Turning business challenges into digital possibilities.
+              </h2>
+
+              <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#B3B3B3]">
+                Three core principles that guide how we plan, build, and grow digital solutions for businesses.
+              </p>
 
 
               {/* Desktop Interactive Stepper */}
@@ -854,9 +855,8 @@ export function AboutPage() {
                       key={principle.number}
                       type="button"
                       onClick={() => scrollToPrincipleDesktop(idx)}
-                      className={`group flex items-center justify-between py-4 text-left transition-colors cursor-pointer ${
-                        isActive ? 'text-white' : 'text-[#737373] hover:text-white'
-                      }`}
+                      className={`group flex items-center justify-between py-4 text-left transition-colors cursor-pointer ${isActive ? 'text-white' : 'text-[#737373] hover:text-white'
+                        }`}
                     >
                       <span className="flex items-center gap-3">
                         <span className="font-mono text-xs tabular-nums">{principle.number}</span>
@@ -865,11 +865,10 @@ export function AboutPage() {
                         </span>
                       </span>
                       <ArrowRight
-                        className={`h-4 w-4 transition-transform duration-200 ${
-                          isActive
-                            ? 'translate-x-0 opacity-100'
-                            : '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-70'
-                        }`}
+                        className={`h-4 w-4 transition-transform duration-200 ${isActive
+                          ? 'translate-x-0 opacity-100'
+                          : '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-70'
+                          }`}
                       />
                     </button>
                   );
@@ -895,18 +894,16 @@ export function AboutPage() {
                       {principle.title}
                     </h3>
                     <p
-                      className={`mt-2.5 text-sm leading-relaxed ${
-                        isInverted ? 'text-[#404040]' : 'text-[#D4D4D4]'
-                      }`}
+                      className={`mt-2.5 text-sm leading-relaxed ${isInverted ? 'text-[#404040]' : 'text-[#D4D4D4]'
+                        }`}
                     >
                       {principle.description}
                     </p>
                     <ul
-                      className={`mt-5 space-y-2 border-t pt-4 text-xs ${
-                        isInverted
-                          ? 'border-[#E5E5E5] text-[#262626]'
-                          : 'border-white/15 text-[#E5E5E5]'
-                      }`}
+                      className={`mt-5 space-y-2 border-t pt-4 text-xs ${isInverted
+                        ? 'border-[#E5E5E5] text-[#262626]'
+                        : 'border-white/15 text-[#E5E5E5]'
+                        }`}
                     >
                       {principle.highlights.map((item) => (
                         <li key={item} className="flex items-start gap-2">
@@ -916,17 +913,15 @@ export function AboutPage() {
                       ))}
                     </ul>
                     <div
-                      className={`mt-5 border-t pt-4 flex items-baseline justify-between gap-4 ${
-                        isInverted ? 'border-[#E5E5E5]' : 'border-white/15'
-                      }`}
+                      className={`mt-5 border-t pt-4 flex items-baseline justify-between gap-4 ${isInverted ? 'border-[#E5E5E5]' : 'border-white/15'
+                        }`}
                     >
                       <span className="font-mono text-2xl font-medium tabular-nums">
                         {principle.metricValue}
                       </span>
                       <span
-                        className={`text-[11px] text-right ${
-                          isInverted ? 'text-[#525252]' : 'text-[#A3A3A3]'
-                        }`}
+                        className={`text-[11px] text-right ${isInverted ? 'text-[#525252]' : 'text-[#A3A3A3]'
+                          }`}
                       >
                         {principle.metricLabel}
                       </span>
@@ -995,13 +990,15 @@ export function AboutPage() {
         <div className="mx-auto max-w-[1360px] px-5 pt-16 pb-24 sm:px-6 sm:pt-24 sm:pb-28 lg:px-10 lg:pt-28 lg:pb-36">
           <div className="flex flex-col justify-between gap-6 border-b border-[#DCDCDC] pb-8 sm:pb-10 lg:flex-row lg:items-end">
             <div>
+
               <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#737373]">
-                Leadership &amp; Team · {String(filteredTeam.length).padStart(2, '0')} Specialists
+                Meet Our Team · {String(filteredTeam.length).padStart(2, '0')} Team Members
               </p>
+
               <h2 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0A0A0A] text-balance">
-                Architects, designers, and{' '}
+                Creative minds,{' '}
                 <span className="font-editorial font-normal italic text-[#525252]">
-                  growth operators.
+                  building great things together.
                 </span>
               </h2>
             </div>
@@ -1019,11 +1016,10 @@ export function AboutPage() {
                     role="tab"
                     aria-selected={selectedDepartment === dept}
                     onClick={() => setSelectedDepartment(dept)}
-                    className={`rounded-lg px-3.5 py-2 min-h-[40px] text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                      selectedDepartment === dept
-                        ? 'bg-[#0A0A0A] text-white'
-                        : 'text-[#525252] hover:text-[#0A0A0A]'
-                    }`}
+                    className={`rounded-lg px-3.5 py-2 min-h-[40px] text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${selectedDepartment === dept
+                      ? 'bg-[#0A0A0A] text-white'
+                      : 'text-[#525252] hover:text-[#0A0A0A]'
+                      }`}
                   >
                     {dept}
                   </button>
@@ -1357,13 +1353,15 @@ export function AboutPage() {
             <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
               <div className="max-w-2xl">
                 <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#A3A3A3]">
-                  Work With Us or Join the Studio
+                  Let's Build Something Great Together
                 </p>
+
                 <h2 className="mt-3 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white lg:text-4xl text-balance">
-                  Partner with senior architects—or bring your craft to our next release.
+                  Ready to grow your business with the right digital solutions?
                 </h2>
+
                 <p className="mt-4 text-sm leading-relaxed text-[#D4D4D4] sm:text-base">
-                  Whether scoping an enterprise commerce rebuild, custom billing architecture, or joining our engineering &amp; growth practice in {company.city}, start directly with our principals.
+                  From professional website development and e-commerce solutions to custom CRM software, branding, and digital marketing, we help businesses turn ideas into impactful digital experiences. Let's create something that moves your business forward.
                 </p>
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">

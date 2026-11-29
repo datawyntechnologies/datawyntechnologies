@@ -115,14 +115,14 @@ interface ClientShowcaseItem {
   name: string;
   slug: string;
   variant:
-    | 'arkitekton'
-    | 'meridian'
-    | 'northstar'
-    | 'helix'
-    | 'vanguard'
-    | 'solis'
-    | 'vesper'
-    | 'axiom';
+  | 'arkitekton'
+  | 'meridian'
+  | 'northstar'
+  | 'helix'
+  | 'vanguard'
+  | 'solis'
+  | 'vesper'
+  | 'axiom';
 }
 
 const CLIENT_SHOWCASE: ClientShowcaseItem[] = [
@@ -279,7 +279,7 @@ export function HomePage() {
 
       const depths = [24, 34, 28, 38, 26];
       quickToRef.current = heroCursorInnerRef.current.map((el, i) => {
-        if (!el) return { x: () => {}, y: () => {}, depth: 0 };
+        if (!el) return { x: () => { }, y: () => { }, depth: 0 };
         return {
           x: gsap.quickTo(el, 'x', { duration: 0.65, ease: 'power3.out' }),
           y: gsap.quickTo(el, 'y', { duration: 0.65, ease: 'power3.out' }),
@@ -439,23 +439,23 @@ export function HomePage() {
           const blogOffsets =
             blogCards.length === 4
               ? [
-                  { xPercent: 115, y: 24, rotate: -7, scale: 0.94 },
-                  { xPercent: 38, y: -12, rotate: -2.5, scale: 0.97 },
-                  { xPercent: -38, y: 14, rotate: 2.5, scale: 0.97 },
-                  { xPercent: -115, y: -18, rotate: 7, scale: 0.94 },
-                ]
+                { xPercent: 115, y: 24, rotate: -7, scale: 0.94 },
+                { xPercent: 38, y: -12, rotate: -2.5, scale: 0.97 },
+                { xPercent: -38, y: 14, rotate: 2.5, scale: 0.97 },
+                { xPercent: -115, y: -18, rotate: 7, scale: 0.94 },
+              ]
               : blogCards.length === 3
                 ? [
-                    { xPercent: 108, y: 20, rotate: -6, scale: 0.94 },
-                    { xPercent: 0, y: -12, rotate: 0, scale: 0.98 },
-                    { xPercent: -108, y: 20, rotate: 6, scale: 0.94 },
-                  ]
+                  { xPercent: 108, y: 20, rotate: -6, scale: 0.94 },
+                  { xPercent: 0, y: -12, rotate: 0, scale: 0.98 },
+                  { xPercent: -108, y: 20, rotate: 6, scale: 0.94 },
+                ]
                 : blogCards.map((_, i) => ({
-                    xPercent: (blogCards.length - 1) / 2 - i === 0 ? 0 : ((blogCards.length - 1) / 2 - i) * 70,
-                    y: i % 2 === 0 ? 16 : -14,
-                    rotate: (i - (blogCards.length - 1) / 2) * 4,
-                    scale: 0.95,
-                  }));
+                  xPercent: (blogCards.length - 1) / 2 - i === 0 ? 0 : ((blogCards.length - 1) / 2 - i) * 70,
+                  y: i % 2 === 0 ? 16 : -14,
+                  rotate: (i - (blogCards.length - 1) / 2) * 4,
+                  scale: 0.95,
+                }));
 
           blogCards.forEach((card, i) => {
             const init = blogOffsets[i] || { xPercent: 0, y: 18, rotate: 0, scale: 0.95 };
@@ -584,9 +584,9 @@ export function HomePage() {
 
   const featuredTestimonialsCount = data
     ? (data.testimonials.filter((t) => t.featured).length > 0
-        ? data.testimonials.filter((t) => t.featured)
-        : data.testimonials
-      ).slice(0, 4).length
+      ? data.testimonials.filter((t) => t.featured)
+      : data.testimonials
+    ).slice(0, 4).length
     : 0;
 
   useEffect(() => {
@@ -758,12 +758,11 @@ export function HomePage() {
                   {company.headline}
                 </h1>
               ) : (
-                <h1 className="hero-stagger font-display text-[clamp(3rem,12.5vw,7.4rem)] font-bold leading-[0.88] tracking-[-0.045em] text-[#0A0A0A] text-balance">
-                  Digital
-                  <br />
-                  built to
-                  <br />
-                  scale
+                <h1 className="hero-stagger font-display text-[clamp(3rem,12.5vw,7.4rem)] font-bold leading-[1.05] tracking-[-0.045em] text-[#0A0A0A] text-balance">
+                  Build Digital.
+                  <span className="block font-editorial font-normal italic text-[#525252]">
+                    Grow Business.
+                  </span>
                 </h1>
               )}
               <p className="hero-stagger mt-4 sm:mt-7 font-editorial text-base sm:text-xl tracking-tight text-[#262626] px-2">
@@ -880,9 +879,8 @@ export function HomePage() {
               <Link
                 key={project.id}
                 to={`/work/${project.slug}`}
-                className={`group relative block h-[320px] w-[76vw] max-w-[300px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] hover:z-20 sm:h-[360px] sm:w-[320px] sm:max-w-none md:h-[340px] md:w-[330px] lg:h-[400px] lg:w-[390px] xl:h-[430px] xl:w-[415px] ${
-                  WORK_CARD_ANGLES[idx % WORK_CARD_ANGLES.length]
-                }`}
+                className={`group relative block h-[320px] w-[76vw] max-w-[300px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] hover:z-20 sm:h-[360px] sm:w-[320px] sm:max-w-none md:h-[340px] md:w-[330px] lg:h-[400px] lg:w-[390px] xl:h-[430px] xl:w-[415px] ${WORK_CARD_ANGLES[idx % WORK_CARD_ANGLES.length]
+                  }`}
               >
                 <img
                   src={project.coverImage}
@@ -979,9 +977,8 @@ export function HomePage() {
                 key={`mobile-${service.id}`}
                 to={`/services/${service.slug}`}
                 style={{ top: `${76 + idx * 14}px`, zIndex: idx + 1 }}
-                className={`sticky flex flex-col justify-between rounded-2xl border p-6 min-h-[390px] shadow-[0_-14px_36px_rgba(0,0,0,0.08)] ${
-                  SERVICE_CARD_THEMES[idx % SERVICE_CARD_THEMES.length]
-                }`}
+                className={`sticky flex flex-col justify-between rounded-2xl border p-6 min-h-[390px] shadow-[0_-14px_36px_rgba(0,0,0,0.08)] ${SERVICE_CARD_THEMES[idx % SERVICE_CARD_THEMES.length]
+                  }`}
               >
                 <div>
                   <div className="flex items-center justify-between text-xs opacity-70">
@@ -1021,9 +1018,8 @@ export function HomePage() {
                   serviceCardsRef.current[idx] = el;
                 }}
                 to={`/services/${service.slug}`}
-                className={`group relative flex flex-col justify-between rounded-xl border p-6 sm:p-7 transition-shadow duration-300 hover:shadow-[0_24px_60px_rgba(0,0,0,0.14)] min-h-[360px] lg:min-h-[430px] will-change-transform ${
-                  SERVICE_CARD_THEMES[idx % SERVICE_CARD_THEMES.length]
-                }`}
+                className={`group relative flex flex-col justify-between rounded-xl border p-6 sm:p-7 transition-shadow duration-300 hover:shadow-[0_24px_60px_rgba(0,0,0,0.14)] min-h-[360px] lg:min-h-[430px] will-change-transform ${SERVICE_CARD_THEMES[idx % SERVICE_CARD_THEMES.length]
+                  }`}
               >
                 <div>
                   <div className="flex items-center justify-between text-xs opacity-70">
@@ -1220,7 +1216,7 @@ export function HomePage() {
                       onClick={() =>
                         setActiveTestimonialIdx(
                           (safeTestimonialIdx - 1 + featuredTestimonials.length) %
-                            featuredTestimonials.length
+                          featuredTestimonials.length
                         )
                       }
                       aria-label="Previous testimonial"
@@ -1295,30 +1291,26 @@ export function HomePage() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setActiveTestimonialIdx(idx)}
-                      className={`group flex flex-1 flex-col justify-center px-6 py-5 text-left transition-colors cursor-pointer focus-visible:outline-none ${
-                        isActive ? 'bg-white' : 'hover:bg-white/70'
-                      }`}
+                      className={`group flex flex-1 flex-col justify-center px-6 py-5 text-left transition-colors cursor-pointer focus-visible:outline-none ${isActive ? 'bg-white' : 'hover:bg-white/70'
+                        }`}
                     >
                       <div className="flex items-center justify-between gap-3">
                         <span
-                          className={`font-mono text-xs tabular-nums transition-colors ${
-                            isActive ? 'font-semibold text-[#0A0A0A]' : 'text-[#737373]'
-                          }`}
+                          className={`font-mono text-xs tabular-nums transition-colors ${isActive ? 'font-semibold text-[#0A0A0A]' : 'text-[#737373]'
+                            }`}
                         >
                           {String(idx + 1).padStart(2, '0')} · {item.company}
                         </span>
                         <ArrowRight
-                          className={`h-3.5 w-3.5 transition-all duration-200 ${
-                            isActive
-                              ? 'translate-x-0 text-[#0A0A0A] opacity-100'
-                              : '-translate-x-1 text-[#737373] opacity-0 group-hover:translate-x-0 group-hover:opacity-60'
-                          }`}
+                          className={`h-3.5 w-3.5 transition-all duration-200 ${isActive
+                            ? 'translate-x-0 text-[#0A0A0A] opacity-100'
+                            : '-translate-x-1 text-[#737373] opacity-0 group-hover:translate-x-0 group-hover:opacity-60'
+                            }`}
                         />
                       </div>
                       <p
-                        className={`mt-1.5 font-display text-base lg:text-lg font-bold tracking-tight transition-colors ${
-                          isActive ? 'text-[#0A0A0A]' : 'text-[#525252] group-hover:text-[#0A0A0A]'
-                        }`}
+                        className={`mt-1.5 font-display text-base lg:text-lg font-bold tracking-tight transition-colors ${isActive ? 'text-[#0A0A0A]' : 'text-[#525252] group-hover:text-[#0A0A0A]'
+                          }`}
                       >
                         {item.clientName}
                       </p>
@@ -1398,11 +1390,10 @@ export function HomePage() {
 
           {/* Desktop / Tablet Grid with Services-style Scroll Splitting Animation */}
           <div
-            className={`mt-8 sm:mt-10 hidden md:grid gap-5 ${
-              latestPosts.length === 3
-                ? 'md:grid-cols-3'
-                : 'md:grid-cols-2 lg:grid-cols-4'
-            }`}
+            className={`mt-8 sm:mt-10 hidden md:grid gap-5 ${latestPosts.length === 3
+              ? 'md:grid-cols-3'
+              : 'md:grid-cols-2 lg:grid-cols-4'
+              }`}
           >
             {latestPosts.map((post, idx) => (
               <Link
@@ -1458,10 +1449,10 @@ export function HomePage() {
                   Start a Conversation
                 </p>
                 <h2 className="mt-3 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white lg:text-4xl text-balance">
-                  Ready to ship your next commerce platform, vertical portal, or billing system?
+                 Ready to grow your business with the right digital solutions?
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-[#D4D4D4] sm:text-base">
-                  Share your scope and timeline. A principal architect at {company.brandName} will respond within one business day.
+               From professional website development and e-commerce solutions to custom CRM software, branding, and digital marketing, we help businesses turn ideas into impactful digital experiences. Let's create something that moves your business forward.
                 </p>
               </div>
               <Link
