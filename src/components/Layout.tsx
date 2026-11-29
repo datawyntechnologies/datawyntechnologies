@@ -199,12 +199,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
     });
   }
 
-  const linkedInUrl =
-    company?.socialLinks.find((s) => s.label.toLowerCase().includes('linkedin'))?.url ||
-    'https://linkedin.com';
-  const githubUrl =
-    company?.socialLinks.find((s) => s.label.toLowerCase().includes('github'))?.url ||
-    'https://github.com';
+  const facebookUrl =
+    company?.socialLinks.find((s) => s.label.toLowerCase().includes('facebook'))?.url ||
+    'https://www.facebook.com/profile.php?id=61596679337166';
+  const instagramUrl =
+    company?.socialLinks.find((s) => s.label.toLowerCase().includes('instagram'))?.url ||
+    'https://www.instagram.com/datawyntechnologies?igsh=MXYzYmNkZWYwN3N3ZQ%3D%3D';
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0A0A0A]">
@@ -345,21 +345,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
               className="mt-5 grid grid-cols-1 gap-2 sm:mt-7 sm:grid-cols-3"
             >
               <a
-                href={linkedInUrl}
+                href={facebookUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center justify-between rounded-lg bg-[#0A0A0A] px-4 py-3 min-h-[44px] text-[11px] font-semibold tracking-[0.08em] uppercase text-white transition-colors hover:bg-[#262626]"
               >
-                <span>LinkedIn</span>
+                <span>Facebook</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
               <a
-                href={githubUrl}
+                href={instagramUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center justify-between rounded-lg bg-[#0A0A0A] px-4 py-3 min-h-[44px] text-[11px] font-semibold tracking-[0.08em] uppercase text-white transition-colors hover:bg-[#262626]"
               >
-                <span>GitHub</span>
+                <span>Instagram</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
               <button
@@ -393,9 +393,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   {company?.tagline ||
                     'Precision digital systems, engineered for measurable commercial growth.'}
                 </p>
-                <p className="mt-5 text-xs text-[#737373] break-words">
+                {/* <p className="mt-5 text-xs text-[#737373] break-words">
                   {company?.email || 'hello@datawyn.com'} · {company?.city || 'San Francisco, CA'}
-                </p>
+                </p> */}
               </div>
 
               <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-7">
@@ -556,8 +556,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 © {new Date().getFullYear()} {company?.brandName || 'Datawyn Technologies'}. All rights reserved.
               </p>
               <p className="text-[#737373]">
-                {company?.address || '548 Market Street, Suite 41200'} ·{' '}
-                <span className="tabular-nums">{company?.phone || '+1 (415) 890-4420'}</span>
+                Designed & Developed by Datawyn Technologies
+                {/* {company?.address || '548 Market Street, Suite 41200'} ·{' '}
+                <span className="tabular-nums">{company?.phone || '+1 (415) 890-4420'}</span> */}
               </p>
             </div>
           </div>
