@@ -202,7 +202,8 @@ export async function createApp(): Promise<{
   app.use(express.json({ limit: '2mb' }));
 
   // Public bootstrap payload (company, services, portfolio, team, testimonials, published posts, open careers, seo)
-  app.get('/api/data', async (_req, res) => {
+  // '/api/bootstrap' kept as an alias for older cached frontend bundles.
+  app.get(['/api/data', '/api/bootstrap'], async (_req, res) => {
     try {
       const [company, services, portfolio, team, testimonials, posts, careers, seoSettings] =
         await Promise.all([
