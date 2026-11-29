@@ -140,10 +140,17 @@ function matchesImageMagicBytes(buf: Buffer, ext: string): boolean {
   }
 }
 
-async function startServer() {
+export async function createApp(): Promise<{
+  app: express.Express;
+  dbInfo: { mode: 'mongodb' | 'local' };
+}> {
   const dbInfo = await initDatabase();
-  if (!fs.existsSync(UPLOADS_DIR)) {
-    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(UPLOADS_DIR)) {
+      fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    }
+  } catch {
+    // Read-only filesystems (e.g. Vercel) cannot persist uploads.
   }
   const app = express();
   app.use(
@@ -914,7 +921,7 @@ async function startServer() {
         next(e);
       }
     });
-  } else {
+  } else if (!process.env.VERCEL) {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir, { index: false }));
 
@@ -931,12 +938,19 @@ async function startServer() {
     });
   }
 
+  return { app, dbInfo };
+}
+
+async function startServer() {
+  const { app, dbInfo } = await createApp();
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Datawyn Technologies server running on http://0.0.0.0:${PORT} (DB: ${dbInfo.mode})`);
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start Datawyn server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('Failed to start Datawyn server:', err);
+    process.exit(1);
+  });
+}
