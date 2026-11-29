@@ -930,7 +930,13 @@ export async function createApp(): Promise<{
 
   // Frontend Vite / Static + Server-side SEO injection
   if (!IS_PROD) {
-    const { createServer: createViteServer } = await import('vite');
+    // Non-literal specifier: keeps bundlers (esbuild/@vercel/node) from pulling
+    // the entire vite dependency tree into the serverless function bundle.
+    // This branch only runs under `tsx` in local dev, where vite resolves normally.
+    const viteModuleName = 'vite';
+    const { createServer: createViteServer } = (await import(
+      viteModuleName
+    )) as typeof import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'custom',
