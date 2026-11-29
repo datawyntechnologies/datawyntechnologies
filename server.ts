@@ -50,7 +50,6 @@ import {
   listServices,
   listTeam,
   listTestimonials,
-  reseedDatabase,
   updateApplicationStatus,
   updateCareer,
   updateCompanyInfo,
@@ -504,11 +503,6 @@ export async function createApp(): Promise<{
       seoSettings,
       dbMode: isMongoMode() ? 'mongodb' : 'local',
     });
-  });
-
-  app.post('/api/admin/seed', requireAdminAuth, async (_req, res) => {
-    await reseedDatabase();
-    res.json({ message: 'Database reset to Datawyn Technologies showcase data.' });
   });
 
   // Protected Image Upload (strict raster allowlist + magic bytes + 5MB limit)

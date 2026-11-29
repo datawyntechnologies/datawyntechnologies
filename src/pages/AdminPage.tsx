@@ -8,7 +8,6 @@ import {
   Briefcase,
   Building2,
   CheckCircle2,
-  Database,
   Eye,
   EyeOff,
   FileText,
@@ -20,7 +19,6 @@ import {
   LogOut,
   MessageSquareQuote,
   RefreshCw,
-  RotateCcw,
   ShieldCheck,
   Users,
   X,
@@ -114,7 +112,6 @@ export function AdminPage() {
   const [toast, setToast] = useState<{ id: number; msg: string; isError?: boolean } | null>(
     null
   );
-  const [confirmSeed, setConfirmSeed] = useState(false);
 
   // Login / Claim form states
   const [email, setEmail] = useState('admin@datawyn.com');
@@ -168,17 +165,6 @@ export function AdminPage() {
       setAuthError(result.error || 'Authentication failed.');
     } else {
       setPassword('');
-    }
-  }
-
-  async function handleSeedReset() {
-    const res = await authFetch('/api/admin/seed', { method: 'POST' });
-    setConfirmSeed(false);
-    if (res.ok) {
-      notify('Database restored to Datawyn Technologies showcase defaults.');
-      await handleSaved();
-    } else {
-      notify('Failed to reset database.', true);
     }
   }
 
@@ -793,65 +779,6 @@ export function AdminPage() {
                                 </div>
                               </div>
 
-                              <div className="rounded-xl border border-[#E6E6E2] bg-white p-5 space-y-4">
-                                <div className="flex items-start gap-3">
-                                  <Database className="h-5 w-5 shrink-0 text-[#0A0A0A] mt-0.5" />
-                                  <div>
-                                    <h2 className="font-display text-sm font-semibold text-[#0A0A0A]">
-                                      Showcase Data Recovery
-                                    </h2>
-                                    <p className="mt-1 text-xs leading-relaxed text-[#525252]">
-                                      Restore default Datawyn services, portfolio items, team, articles, careers, and SEO rules without erasing client inquiries or applications.
-                                    </p>
-                                  </div>
-                                </div>
-
-                                <AnimatePresence mode="wait">
-                                  {confirmSeed ? (
-                                    <motion.div
-                                      key="confirm-seed"
-                                      initial={{ opacity: 0, y: 4 }}
-                                      animate={{ opacity: 1, y: 0 }}
-                                      exit={{ opacity: 0, y: -4 }}
-                                      transition={{ duration: 0.16 }}
-                                      className="flex items-center justify-end gap-2 pt-1"
-                                    >
-                                      <button
-                                        type="button"
-                                        onClick={() => setConfirmSeed(false)}
-                                        className="min-h-[38px] rounded-lg border border-[#D4D4D0] bg-white px-3.5 py-2 text-xs font-medium text-[#262626] hover:border-[#0A0A0A] cursor-pointer"
-                                      >
-                                        Cancel
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => void handleSeedReset()}
-                                        className="min-h-[38px] rounded-lg bg-[#0A0A0A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262626] cursor-pointer"
-                                      >
-                                        Confirm Reset
-                                      </button>
-                                    </motion.div>
-                                  ) : (
-                                    <motion.div
-                                      key="idle-seed"
-                                      initial={{ opacity: 0 }}
-                                      animate={{ opacity: 1 }}
-                                      exit={{ opacity: 0 }}
-                                      transition={{ duration: 0.16 }}
-                                      className="flex justify-end pt-1"
-                                    >
-                                      <button
-                                        type="button"
-                                        onClick={() => setConfirmSeed(true)}
-                                        className="inline-flex min-h-[38px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#0A0A0A] bg-white px-4 py-2 text-xs font-medium text-[#0A0A0A] transition-colors hover:bg-[#0A0A0A] hover:text-white cursor-pointer"
-                                      >
-                                        <RotateCcw className="h-3.5 w-3.5" />
-                                        <span>Restore Seed Data</span>
-                                      </button>
-                                    </motion.div>
-                                  )}
-                                </AnimatePresence>
-                              </div>
                             </div>
                           </div>
                         </div>
