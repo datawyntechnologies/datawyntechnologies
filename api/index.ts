@@ -1,6 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createApp } from '../server';
 
+// Prevent stray rejections (e.g. Mongoose background ops) from crashing the
+// function instance; route-level errors are already handled by Express.
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled rejection in API function:', reason);
+});
+
 const bundlePromise = createApp().catch((err) => {
   console.error('Failed to initialize app:', err);
   throw err;

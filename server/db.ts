@@ -148,13 +148,27 @@ export async function initDatabase(): Promise<{ mode: 'mongodb' | 'local' }> {
   const uri = process.env.MONGODB_URI?.trim();
   if (uri) {
     try {
-      await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
+      // Bound the whole connect+seed attempt: on serverless a hung connection
+      // would otherwise stall every cold start until the function times out.
+      await Promise.race([
+        (async () => {
+          await mongoose.connect(uri, {
+            serverSelectionTimeoutMS: 5000,
+            connectTimeoutMS: 5000,
+            socketTimeoutMS: 10000,
+          });
+          await seedMongoIfEmpty();
+        })(),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('MongoDB init timed out')), 12000)
+        ),
+      ]);
       mongoConnected = true;
-      await seedMongoIfEmpty();
       return { mode: 'mongodb' };
     } catch (err) {
       console.warn('MongoDB connection failed, using persistent local store fallback:', (err as Error).message);
       mongoConnected = false;
+      mongoose.disconnect().catch(() => {});
     }
   }
   readLocalStore();

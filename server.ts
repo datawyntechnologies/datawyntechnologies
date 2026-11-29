@@ -155,6 +155,38 @@ export async function createApp(): Promise<{
     // Read-only filesystems (e.g. Vercel) cannot persist uploads.
   }
   const app = express();
+
+  // Express 4 does not forward rejected promises from async handlers to error
+  // middleware; an unhandled rejection crashes the process (fatal on Vercel).
+  // Wrap every route/middleware callback so async failures reach next(err).
+  type ExpressMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
+  const wrapAsync = (fn: express.RequestHandler): express.RequestHandler =>
+    (req, res, next) => {
+      try {
+        const result = fn(req, res, next) as unknown;
+        if (result && typeof (result as Promise<unknown>).catch === 'function') {
+          (result as Promise<unknown>).catch(next);
+        }
+      } catch (err) {
+        next(err);
+      }
+    };
+  const routeRegistrar = app as unknown as Record<
+    ExpressMethod,
+    (...args: unknown[]) => unknown
+  >;
+  for (const method of ['get', 'post', 'put', 'patch', 'delete'] as ExpressMethod[]) {
+    const original = routeRegistrar[method].bind(app);
+    routeRegistrar[method] = (...args: unknown[]) =>
+      original(
+        ...args.map((arg) =>
+          typeof arg === 'function' && (arg as express.RequestHandler).length <= 3
+            ? wrapAsync(arg as express.RequestHandler)
+            : arg
+        )
+      );
+  }
+
   app.use(
     '/uploads',
     express.static(UPLOADS_DIR, {
@@ -939,6 +971,17 @@ export async function createApp(): Promise<{
       res.status(200).set({ 'Content-Type': 'text/html' }).end(html);
     });
   }
+
+  // Central error handler: async route failures land here instead of crashing
+  // the process (critical for Vercel serverless, where an unhandled rejection
+  // surfaces as FUNCTION_INVOCATION_FAILED).
+  app.use(
+    (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+      console.error('Unhandled route error:', err);
+      if (res.headersSent) return;
+      res.status(500).json({ error: 'Internal server error.' });
+    }
+  );
 
   return { app, dbInfo };
 }
