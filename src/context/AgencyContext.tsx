@@ -22,7 +22,7 @@ export function AgencyProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch('/api/bootstrap');
+      const res = await fetch('/api/data');
       if (!res.ok) {
         throw new Error('Unable to load agency content.');
       }
