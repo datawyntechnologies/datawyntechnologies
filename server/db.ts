@@ -14,7 +14,7 @@ import {
   ServiceModel,
   TeamMemberModel,
   TestimonialModel,
-} from './models';
+} from './models.js';
 import {
   SEED_CAREERS,
   SEED_COMPANY,
@@ -24,7 +24,7 @@ import {
   SEED_SERVICES,
   SEED_TEAM,
   SEED_TESTIMONIALS,
-} from './seedData';
+} from './seedData.js';
 import type {
   CompanyInfoRecord,
   InquiryRecord,

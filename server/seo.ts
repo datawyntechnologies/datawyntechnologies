@@ -10,7 +10,7 @@ import {
   listPosts,
   listSeoSettings,
   listServices,
-} from './db';
+} from './db.js';
 
 function escapeHtml(value: string): string {
   return value

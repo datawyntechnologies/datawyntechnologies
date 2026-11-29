@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createApp } from '../server';
+import { createApp } from '../server.js';
 
 // Prevent stray rejections (e.g. Mongoose background ops) from crashing the
 // function instance; route-level errors are already handled by Express.

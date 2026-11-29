@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isSafeUrl, slugify } from './auth';
+import { isSafeUrl, slugify } from './auth.js';
 
 const safeUrlSchema = z
   .string()

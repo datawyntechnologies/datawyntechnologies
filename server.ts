@@ -13,7 +13,7 @@ import {
   verifyPassword,
   verifyTimingSafeString,
   type AuthenticatedRequest,
-} from './server/auth';
+} from './server/auth.js';
 import {
   claimAdminCredential,
   createApplication,
@@ -61,14 +61,14 @@ import {
   updateTeamMember,
   updateTestimonial,
   upsertSeoSetting,
-} from './server/db';
+} from './server/db.js';
 import {
   generateRobotsTxt,
   generateSitemapXml,
   getBaseUrl,
   injectSeoIntoHtml,
   resolveRouteSeo,
-} from './server/seo';
+} from './server/seo.js';
 import {
   adminLoginSchema,
   careerInputSchema,
@@ -82,7 +82,7 @@ import {
   serviceInputSchema,
   teamMemberInputSchema,
   testimonialInputSchema,
-} from './server/validation';
+} from './server/validation.js';
 
 dotenv.config();
 
