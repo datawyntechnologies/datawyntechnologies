@@ -60,7 +60,9 @@ interface LocalStoreData {
   adminCredential: AdminCredentialRecord | null;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.VERCEL
+  ? '/tmp/datawyn-data'
+  : path.resolve(process.cwd(), 'data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
 
 let mongoConnected = false;

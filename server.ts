@@ -89,7 +89,9 @@ dotenv.config();
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-const UPLOADS_DIR = path.resolve(process.cwd(), 'data', 'uploads');
+const UPLOADS_DIR = process.env.VERCEL
+  ? '/tmp/datawyn-uploads'
+  : path.resolve(process.cwd(), 'data', 'uploads');
 
 const UPLOAD_MIME_EXT: Record<string, string> = {
   'image/png': 'png',
