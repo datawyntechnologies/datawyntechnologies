@@ -5,45 +5,32 @@ import { useAgency } from '../context/AgencyContext';
 import { SeoHead } from '../components/SeoHead';
 import { PageTransition } from '../components/EditorialMotion';
 
-const DEFAULT_SERVICE_OPTIONS = [
-  'Digital Marketing',
-  'E-Commerce Websites',
-  'Category Websites (Commerce / Construction / Education)',
-  'CRM & Billing Systems',
-  'Full-Stack Platform Architecture',
-];
-
 export function ContactPage() {
   const { data } = useAgency();
   const [searchParams] = useSearchParams();
   const preselectedService = searchParams.get('service');
 
-  const serviceOptions =
-    data?.services && data.services.length > 0
-      ? data.services.map((s) => s.title)
-      : DEFAULT_SERVICE_OPTIONS;
+  const serviceOptions = data?.services.map((s) => s.title) ?? [];
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
-  const [serviceInterest, setServiceInterest] = useState(
-    preselectedService || DEFAULT_SERVICE_OPTIONS[0]
-  );
+  const [serviceInterest, setServiceInterest] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    if (preselectedService) {
+    if (!data) return;
+    const titles = data.services.map((s) => s.title);
+    if (preselectedService && titles.includes(preselectedService)) {
       setServiceInterest(preselectedService);
-    } else if (data?.services && data.services.length > 0) {
-      setServiceInterest((prev) =>
-        data.services.some((s) => s.title === prev) ? prev : data.services[0].title
-      );
+    } else {
+      setServiceInterest((prev) => (titles.includes(prev) ? prev : titles[0] ?? ''));
     }
-  }, [preselectedService, data?.services]);
+  }, [preselectedService, data]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -85,7 +72,11 @@ export function ContactPage() {
     <PageTransition>
       <SeoHead
         routeKey="/contact"
-        fallbackTitle={`Start a Project | ${companyInfo?.brandName || 'Datawyn Technologies'}`}
+        fallbackTitle={
+          companyInfo?.brandName
+            ? `Start a Project | ${companyInfo.brandName}`
+            : 'Start a Project'
+        }
         fallbackDescription="Request a project scoping session for e-commerce, category websites, CRM & billing systems, or digital marketing."
       />
 
@@ -108,20 +99,17 @@ export function ContactPage() {
                   Direct Contact
                 </p>
                 <p className="mt-2 font-medium text-[#0A0A0A] break-all">
-                  {companyInfo?.email || 'hello@datawyn.com'}
+                  {companyInfo?.email || '—'}
                 </p>
                 <p className="mt-1 font-mono text-[#525252] tabular-nums">
-                  {companyInfo?.phone || '+1 (415) 890-4420'}
+                  {companyInfo?.phone || '—'}
                 </p>
               </div>
               <div>
                 <p className="text-xs uppercase tracking-[0.12em] text-[#737373]">Studio</p>
-                <p className="mt-2 text-[#262626]">
-                  {companyInfo?.address || '548 Market Street, Suite 41200'}
-                </p>
+                <p className="mt-2 text-[#262626]">{companyInfo?.address || '—'}</p>
                 <p className="text-[#525252]">
-                  {companyInfo?.city || 'San Francisco, CA'},{' '}
-                  {companyInfo?.country || 'United States'}
+                  {[companyInfo?.city, companyInfo?.country].filter(Boolean).join(', ') || '—'}
                 </p>
               </div>
             </div>
@@ -138,7 +126,7 @@ export function ContactPage() {
                         Inquiry received
                       </h2>
                       <p className="mt-2 text-sm leading-relaxed text-[#525252]">
-                        Your project brief has been recorded. A partner from {companyInfo?.brandName || 'Datawyn Technologies'} will follow up with proposed discovery call times.
+                        Your project brief has been recorded. Our team will follow up with proposed discovery call times.
                       </p>
                       <button
                         type="button"

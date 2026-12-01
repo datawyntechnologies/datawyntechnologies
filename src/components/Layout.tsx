@@ -460,13 +460,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                         Projects
                       </Link>
                     </li>
-                    {(data?.services && data.services.length > 0
-                      ? data.services.slice(0, 2)
-                      : [
-                          { id: 'f-ecom', title: 'E-Commerce', slug: 'ecommerce-websites' },
-                          { id: 'f-crm', title: 'CRM & Billing', slug: 'crm-billing-systems' },
-                        ]
-                    ).map((svc) => (
+                    {(data?.services ?? []).slice(0, 2).map((svc) => (
                       <li key={svc.id}>
                         <Link
                           to={`/services/${svc.slug}`}

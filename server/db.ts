@@ -15,6 +15,16 @@ import {
   TeamMemberModel,
   TestimonialModel,
 } from './models.js';
+import {
+  SEED_CAREERS,
+  SEED_COMPANY,
+  SEED_PORTFOLIO,
+  SEED_POSTS,
+  SEED_SEO_SETTINGS,
+  SEED_SERVICES,
+  SEED_TEAM,
+  SEED_TESTIMONIALS,
+} from './seedData.js';
 import type {
   CompanyInfoRecord,
   InquiryRecord,
@@ -48,49 +58,66 @@ interface LocalStoreData {
   inquiries: InquiryRecord[];
   seoSettings: SeoSettingRecord[];
   adminCredential: AdminCredentialRecord | null;
+  seedVersion?: number;
 }
 
 const DATA_DIR = process.env.VERCEL
   ? '/tmp/datawyn-data'
   : path.resolve(process.cwd(), 'data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
+const LOCAL_STORE_SEED_VERSION = 1;
 
 let mongoConnected = false;
 
-function createEmptyCompany(): CompanyInfoRecord {
-  return {
-    id: 'company',
-    brandName: '',
-    tagline: '',
-    headline: '',
-    subheadline: '',
-    email: '',
-    phone: '',
-    address: '',
-    city: '',
-    country: '',
-    foundedYear: '',
-    socialLinks: [],
-    footerColumns: [],
-    heroImage: '',
-    aboutImage: '',
-  };
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
 }
 
 function buildInitialStore(): LocalStoreData {
   return {
-    company: createEmptyCompany(),
-    services: [],
-    portfolio: [],
-    team: [],
-    testimonials: [],
-    posts: [],
-    careers: [],
+    company: clone(SEED_COMPANY),
+    services: clone(SEED_SERVICES),
+    portfolio: clone(SEED_PORTFOLIO),
+    team: clone(SEED_TEAM),
+    testimonials: clone(SEED_TESTIMONIALS),
+    posts: clone(SEED_POSTS),
+    careers: clone(SEED_CAREERS),
     applications: [],
     inquiries: [],
-    seoSettings: [],
+    seoSettings: clone(SEED_SEO_SETTINGS),
     adminCredential: null,
+    seedVersion: LOCAL_STORE_SEED_VERSION,
   };
+}
+
+function hasLocalStoreContent(store: LocalStoreData): boolean {
+  const company = store.company as Partial<CompanyInfoRecord> | undefined;
+  const hasCompanyContent = Boolean(
+    company?.brandName?.trim() ||
+      company?.tagline?.trim() ||
+      company?.headline?.trim() ||
+      company?.subheadline?.trim() ||
+      company?.email?.trim() ||
+      company?.phone?.trim() ||
+      company?.address?.trim() ||
+      company?.city?.trim() ||
+      company?.country?.trim() ||
+      company?.foundedYear?.trim() ||
+      company?.socialLinks?.length ||
+      company?.footerColumns?.length ||
+      company?.heroImage?.trim() ||
+      company?.aboutImage?.trim()
+  );
+  const hasCollectionContent = [
+    store.services,
+    store.portfolio,
+    store.team,
+    store.testimonials,
+    store.posts,
+    store.careers,
+    store.seoSettings,
+  ].some((items) => Array.isArray(items) && items.length > 0);
+  return hasCompanyContent || hasCollectionContent;
 }
 
 function readLocalStore(): LocalStoreData {
@@ -104,7 +131,64 @@ function readLocalStore(): LocalStoreData {
   }
   const raw = fs.readFileSync(STORE_PATH, 'utf8');
   const parsed = JSON.parse(raw) as LocalStoreData;
-  parsed.company = parsed.company ?? createEmptyCompany();
+
+  if (
+    parsed.seedVersion !== LOCAL_STORE_SEED_VERSION &&
+    !hasLocalStoreContent(parsed)
+  ) {
+    const seeded = buildInitialStore();
+    seeded.applications = parsed.applications ?? [];
+    seeded.inquiries = parsed.inquiries ?? [];
+    seeded.adminCredential = parsed.adminCredential ?? null;
+    writeLocalStore(seeded);
+    return seeded;
+  }
+
+  parsed.company ??= clone(SEED_COMPANY);
+  parsed.services ??= [];
+  parsed.portfolio ??= [];
+  parsed.team ??= [];
+  parsed.testimonials ??= [];
+  parsed.posts ??= [];
+  parsed.careers ??= [];
+  parsed.applications ??= [];
+  parsed.inquiries ??= [];
+  parsed.seoSettings ??= [];
+
+  if (parsed.seedVersion !== LOCAL_STORE_SEED_VERSION) {
+    parsed.seedVersion = LOCAL_STORE_SEED_VERSION;
+    writeLocalStore(parsed);
+  }
+
+  if (parsed.portfolio.length === 4 && SEED_PORTFOLIO.length > 4) {
+    const existingIds = new Set(parsed.portfolio.map((p) => p.id));
+    let changed = false;
+    for (const item of SEED_PORTFOLIO) {
+      if (!existingIds.has(item.id)) {
+        parsed.portfolio.push(clone(item));
+        changed = true;
+      }
+    }
+    if (changed) {
+      fs.writeFileSync(STORE_PATH, JSON.stringify(parsed, null, 2), 'utf8');
+    }
+  }
+  const seedTeamById = new Map(SEED_TEAM.map((m) => [m.id, m]));
+  let teamPatched = false;
+  parsed.team = parsed.team.map((member) => {
+    const seedMatch = seedTeamById.get(member.id);
+    if (!seedMatch) return member;
+    const nextAvatar = member.avatar || seedMatch.avatar;
+    const nextExperience = member.experience || seedMatch.experience;
+    if (nextAvatar !== member.avatar || nextExperience !== member.experience) {
+      teamPatched = true;
+      return { ...member, avatar: nextAvatar, experience: nextExperience };
+    }
+    return member;
+  });
+  if (teamPatched) {
+    fs.writeFileSync(STORE_PATH, JSON.stringify(parsed, null, 2), 'utf8');
+  }
   return parsed;
 }
 
@@ -126,7 +210,7 @@ export async function initDatabase(): Promise<{ mode: 'mongodb' | 'local' }> {
   const uri = process.env.MONGODB_URI?.trim();
   if (uri) {
     try {
-      // Bound the whole connect attempt: on serverless a hung connection
+      // Bound the whole connect+seed attempt: on serverless a hung connection
       // would otherwise stall every cold start until the function times out.
       await Promise.race([
         (async () => {
@@ -135,6 +219,7 @@ export async function initDatabase(): Promise<{ mode: 'mongodb' | 'local' }> {
             connectTimeoutMS: 5000,
             socketTimeoutMS: 10000,
           });
+          await seedMongoIfEmpty();
         })(),
         new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('MongoDB init timed out')), 12000)
@@ -156,11 +241,64 @@ export function isMongoMode(): boolean {
   return mongoConnected;
 }
 
+async function seedMongoIfEmpty(): Promise<void> {
+  const [companyCount, serviceCount, seoCount] = await Promise.all([
+    CompanyInfoModel.countDocuments(),
+    ServiceModel.countDocuments(),
+    SeoSettingModel.countDocuments(),
+  ]);
+  if (companyCount === 0) {
+    await CompanyInfoModel.create(SEED_COMPANY);
+  }
+  if (serviceCount === 0) {
+    await ServiceModel.insertMany(SEED_SERVICES);
+    await PortfolioModel.insertMany(SEED_PORTFOLIO);
+    await TeamMemberModel.insertMany(SEED_TEAM);
+    await TestimonialModel.insertMany(SEED_TESTIMONIALS);
+    await PostModel.insertMany(SEED_POSTS);
+    await JobOpeningModel.insertMany(SEED_CAREERS);
+  }
+  if (seoCount === 0) {
+    await SeoSettingModel.insertMany(SEED_SEO_SETTINGS);
+  }
+}
+
+export async function reseedDatabase(): Promise<void> {
+  if (mongoConnected) {
+    await Promise.all([
+      CompanyInfoModel.deleteMany({}),
+      ServiceModel.deleteMany({}),
+      PortfolioModel.deleteMany({}),
+      TeamMemberModel.deleteMany({}),
+      TestimonialModel.deleteMany({}),
+      PostModel.deleteMany({}),
+      JobOpeningModel.deleteMany({}),
+      SeoSettingModel.deleteMany({}),
+    ]);
+    await CompanyInfoModel.create(SEED_COMPANY);
+    await ServiceModel.insertMany(SEED_SERVICES);
+    await PortfolioModel.insertMany(SEED_PORTFOLIO);
+    await TeamMemberModel.insertMany(SEED_TEAM);
+    await TestimonialModel.insertMany(SEED_TESTIMONIALS);
+    await PostModel.insertMany(SEED_POSTS);
+    await JobOpeningModel.insertMany(SEED_CAREERS);
+    await SeoSettingModel.insertMany(SEED_SEO_SETTINGS);
+    return;
+  }
+
+  const existing = readLocalStore();
+  const seeded = buildInitialStore();
+  seeded.applications = existing.applications;
+  seeded.inquiries = existing.inquiries;
+  seeded.adminCredential = existing.adminCredential;
+  writeLocalStore(seeded);
+}
+
 // Company Info
 export async function getCompanyInfo(): Promise<CompanyInfoRecord> {
   if (mongoConnected) {
     const doc = await CompanyInfoModel.findOne();
-    return doc ? toPlain<CompanyInfoRecord>(doc) : createEmptyCompany();
+    return doc ? toPlain<CompanyInfoRecord>(doc) : clone(SEED_COMPANY);
   }
   return readLocalStore().company;
 }
@@ -322,7 +460,19 @@ export async function deletePortfolio(id: string): Promise<boolean> {
 export async function listTeam(): Promise<TeamMemberRecord[]> {
   if (mongoConnected) {
     const docs = await TeamMemberModel.find().sort({ order: 1, name: 1 });
-    return docs.map((d) => toPlain<TeamMemberRecord>(d));
+    const seedByName = new Map(SEED_TEAM.map((m) => [m.name, m]));
+    return docs.map((d) => {
+      const plain = toPlain<TeamMemberRecord>(d);
+      const match = seedByName.get(plain.name);
+      if (match) {
+        return {
+          ...plain,
+          avatar: plain.avatar || match.avatar,
+          experience: plain.experience || match.experience,
+        };
+      }
+      return plain;
+    });
   }
   return [...readLocalStore().team].sort((a, b) => a.order - b.order);
 }
