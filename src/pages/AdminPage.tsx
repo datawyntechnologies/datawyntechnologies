@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import datawynLogo from '../assets/images/brand-logo.png';
+import brandIcon from '../assets/images/datawyn-logo-icon.png';
 import {
   AlertCircle,
   ArrowRight,
@@ -114,7 +116,7 @@ export function AdminPage() {
   );
 
   // Login / Claim form states
-  const [email, setEmail] = useState('admin@datawyn.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -230,13 +232,12 @@ export function AdminPage() {
               className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E6E6E2] bg-white shadow-[0_24px_70px_rgba(0,0,0,0.08)] md:grid-cols-12"
             >
               {/* Left Studio Panel */}
-              <div className="flex flex-col justify-between bg-[#0A0A0A] p-7 text-white sm:p-10 md:col-span-5">
+              <div className="flex flex-col justify-between bg-[#fff] p-7 text-white sm:p-10 md:col-span-5">
                 <div>
                   <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#A3A3A3]">
-                    <ShieldCheck className="h-4 w-4 text-white" />
-                    <span>Datawyn CMS</span>
+                   <img src={datawynLogo} alt="Datawyn Logo" className="w-42" />
                   </div>
-                  <h2 className="mt-6 font-display text-2xl sm:text-3xl font-semibold leading-tight tracking-tight text-white">
+                  <h2 className="mt-6 font-display text-2xl sm:text-3xl font-semibold leading-tight tracking-tight text-gray-800">
                     Unified publishing &amp; SEO control.
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-[#A3A3A3]">
@@ -245,12 +246,12 @@ export function AdminPage() {
                 </div>
 
                 <div className="mt-8 border-t border-white/15 pt-5 flex items-center justify-between text-xs text-[#A3A3A3]">
-                  <span className="font-mono">
+                  {/* <span className="font-mono">
                     {status.dbMode === 'mongodb' ? 'MongoDB Connected' : 'Local Persistent Store'}
-                  </span>
+                  </span> */}
                   <Link
                     to="/"
-                    className="inline-flex items-center gap-1 font-medium text-white hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-1 font-bold text-black hover:underline underline-offset-4"
                   >
                     <span>Public Site</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -259,7 +260,7 @@ export function AdminPage() {
               </div>
 
               {/* Right Auth Form */}
-              <div className="p-7 sm:p-10 md:col-span-7">
+              <div className="p-7 sm:p-10 md:col-span-7 border-l border-gray-200">
                 {!status.initialized && !status.configuredViaEnv ? (
                   <>
                     <h1 className="font-display text-2xl font-semibold tracking-tight text-[#0A0A0A]">
@@ -273,7 +274,7 @@ export function AdminPage() {
                 ) : (
                   <>
                     <h1 className="font-display text-2xl font-semibold tracking-tight text-[#0A0A0A]">
-                      Sign In to Console
+                      Sign In To Your CMS
                     </h1>
                     <p className="mt-2 text-xs leading-relaxed text-[#525252]">
                       Enter your administrator email and password to manage live site content.
@@ -357,16 +358,17 @@ export function AdminPage() {
           <div className="flex min-h-screen">
             {/* Desktop Fixed Left Sidebar */}
             <aside className="hidden lg:flex lg:w-[264px] lg:shrink-0 lg:flex-col border-r border-[#E6E6E2] bg-white">
-              <div className="flex h-16 items-center justify-between border-b border-[#EFEFEA] px-5">
+              <div className="flex h-16 items-center gap-2 border-b border-[#EFEFEA] px-5">
                 <Link
                   to="/"
-                  className="font-display text-base font-bold tracking-tight text-[#0A0A0A] whitespace-nowrap"
+                  className="font-display text-base font-bold tracking-tight whitespace-nowrap"
                 >
-                  Datawyn CMS
+                  <img src={brandIcon} alt="Datawyn Logo" className="md:w-16 w-14" />
                 </Link>
-                <span className="font-mono text-[11px] text-[#737373] whitespace-nowrap">
+                <span className="text-[#0A0A0A] uppercase font-semibold">Datawyn</span>
+                {/* <span className="font-mono text-[11px] text-[#737373] whitespace-nowrap">
                   {overview?.dbMode === 'mongodb' ? 'MongoDB' : 'Local DB'}
-                </span>
+                </span> */}
               </div>
 
               <nav aria-label="CMS Navigation" className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
