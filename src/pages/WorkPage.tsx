@@ -34,14 +34,14 @@ function WorkMasonryCard({
   return (
     <Link
       to={`/work/${project.slug}`}
-      className={`work-masonry-card group relative block w-full overflow-hidden rounded-xl sm:rounded-2xl border border-black/10 bg-[#141414] shadow-[0_14px_36px_rgba(0,0,0,0.06)] ${heightClass}`}
+      className={`work-masonry-card group relative block w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#141414] shadow-[0_14px_36px_rgba(0,0,0,0.06)] ${heightClass}`}
     >
       <img
         src={project.coverImage}
         alt={project.title}
         referrerPolicy="no-referrer"
         loading="lazy"
-        className="h-full w-full object-cover grayscale contrast-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+        className="h-full w-full object-cover contrast-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/25 transition-opacity duration-300 group-hover:from-black/90" />
 

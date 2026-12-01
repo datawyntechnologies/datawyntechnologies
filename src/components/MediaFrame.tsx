@@ -32,7 +32,7 @@ export function MediaFrame({
           referrerPolicy="no-referrer"
           loading="lazy"
           onError={() => setFailed(true)}
-          className={`h-full w-full object-cover grayscale contrast-105 ${
+          className={`h-full w-full object-contain contrast-105 ${
             hoverZoom
               ? 'transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]'
               : ''
