@@ -879,7 +879,7 @@ export function HomePage() {
               <Link
                 key={project.id}
                 to={`/work/${project.slug}`}
-                className={`group relative block h-[320px] w-[76vw] max-w-[300px] shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] hover:z-20 sm:h-[360px] sm:w-[320px] sm:max-w-none md:h-[340px] md:w-[330px] lg:h-[400px] lg:w-[390px] xl:h-[430px] xl:w-[415px] ${WORK_CARD_ANGLES[idx % WORK_CARD_ANGLES.length]
+                className={`group relative block h-[320px] w-[76vw] max-w-[300px] shrink-0 overflow-hidden rounded-2xl bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] hover:z-20 sm:h-[360px] sm:w-[320px] sm:max-w-none md:h-[340px] md:w-[330px] lg:h-[400px] lg:w-[390px] xl:h-[430px] xl:w-[415px] ${WORK_CARD_ANGLES[idx % WORK_CARD_ANGLES.length]
                   }`}
               >
                 {/* <img
@@ -894,7 +894,7 @@ export function HomePage() {
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover contrast-110 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/18 to-black/0" />
 
                 <div className="absolute left-4 sm:left-5 top-4 sm:top-5 flex flex-wrap gap-1.5">
                   <span className="rounded bg-white px-2.5 py-1 text-[10px] font-semibold tracking-[0.08em] uppercase text-[#0A0A0A]">
@@ -909,7 +909,7 @@ export function HomePage() {
 
                 <div className="absolute inset-x-4 sm:inset-x-5 bottom-4 sm:bottom-5 flex items-end justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs text-[#D4D4D4] truncate">{project.client}</p>
+                    <p className="text-xs font-medium text-[#D4D4D4] truncate">{project.client}</p>
                     <h3 className="mt-1 font-display text-lg sm:text-xl font-bold tracking-tight text-white">
                       {project.title}
                     </h3>
