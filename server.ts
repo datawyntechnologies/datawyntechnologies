@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import compression from 'compression';
 import express from 'express';
 import dotenv from 'dotenv';
 import { z } from 'zod';
@@ -154,6 +155,7 @@ export async function createApp(): Promise<{
     // Read-only filesystems (e.g. Vercel) cannot persist uploads.
   }
   const app = express();
+  app.use(compression());
 
   // Express 4 does not forward rejected promises from async handlers to error
   // middleware; an unhandled rejection crashes the process (fatal on Vercel).
@@ -216,6 +218,7 @@ export async function createApp(): Promise<{
           listSeoSettings(),
         ]);
 
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
       res.json({
         company,
         services,
@@ -958,7 +961,23 @@ export async function createApp(): Promise<{
     });
   } else if (!process.env.VERCEL) {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir, { index: false }));
+    app.use(
+      express.static(distDir, {
+        index: false,
+        setHeaders: (res, filePath) => {
+          const normalized = filePath.split(path.sep).join('/');
+          if (normalized.includes('/src/assets/')) {
+            // Un-hashed build assets: cache briefly, allow revalidation.
+            res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+          } else if (normalized.includes('/fonts/')) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (normalized.includes('/assets/')) {
+            // Vite emits content-hashed filenames under /assets
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      })
+    );
 
     app.get('*', async (req, res) => {
       if (req.originalUrl.startsWith('/api/')) {
@@ -969,7 +988,13 @@ export async function createApp(): Promise<{
       const baseUrl = getBaseUrl(`${req.protocol}://${req.get('host')}`);
       const seo = await resolveRouteSeo(req.path, baseUrl);
       const html = injectSeoIntoHtml(indexHtml, seo);
-      res.status(200).set({ 'Content-Type': 'text/html' }).end(html);
+      res
+        .status(200)
+        .set({
+          'Content-Type': 'text/html',
+          'Cache-Control': 'public, max-age=0, must-revalidate',
+        })
+        .end(html);
     });
   }
 

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { useAgency } from '../context/AgencyContext';
 import { SeoHead } from '../components/SeoHead';
+import { OptimizedImage } from '../components/OptimizedImage';
 import { PageTransition, Reveal } from '../components/EditorialMotion';
 import { MediaFrame } from '../components/MediaFrame';
 
@@ -21,7 +22,7 @@ export function WorkDetailPage() {
 
   if (loading || !data) {
     return (
-      <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-6 lg:px-10">
+      <div className="mx-auto flex min-h-[80vh] max-w-[1360px] items-center px-5 py-24 sm:px-6 lg:px-10">
         <div className="h-10 w-1/2 bg-[#F5F5F5] animate-pulse" />
       </div>
     );
@@ -100,6 +101,8 @@ export function WorkDetailPage() {
             alt={project.title}
             title={project.title}
             aspectClass="aspect-[4/3] sm:aspect-[16/9]"
+            loading="eager"
+            fetchPriority="high"
           />
         </div>
 
@@ -199,7 +202,7 @@ export function WorkDetailPage() {
           >
             <X className="h-5 w-5" />
           </button>
-          <img
+          <OptimizedImage
             src={lightboxSrc}
             alt={project.title}
             referrerPolicy="no-referrer"

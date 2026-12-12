@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type gsap from 'gsap';
 import { ArrowRight } from 'lucide-react';
 import { useAgency } from '../context/AgencyContext';
 import { SeoHead } from '../components/SeoHead';
+import { OptimizedImage } from '../components/OptimizedImage';
 import type { PortfolioRecord } from '../types/agency';
 
-gsap.registerPlugin(ScrollTrigger);
+import { loadGsap } from '../lib/loadGsap';
 
 const CARD_HEIGHTS = [
   'h-[340px] sm:h-[400px] lg:h-[430px]',
@@ -27,20 +27,24 @@ const MOBILE_COLUMN_OFFSETS = ['pt-0', 'pt-8 sm:pt-12'];
 function WorkMasonryCard({
   project,
   heightClass,
+  priority = false,
 }: {
   project: PortfolioRecord;
   heightClass: string;
+  priority?: boolean;
 }) {
   return (
     <Link
       to={`/work/${project.slug}`}
       className={`work-masonry-card group relative block w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#141414] shadow-[0_14px_36px_rgba(0,0,0,0.06)] ${heightClass}`}
     >
-      <img
+      <OptimizedImage
         src={project.coverImage}
         alt={project.title}
         referrerPolicy="no-referrer"
-        loading="lazy"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
+        decoding="async"
         className="h-full w-full object-cover contrast-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/25 transition-opacity duration-300 group-hover:from-black/90" />
@@ -131,7 +135,11 @@ export function WorkPage() {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    const ctx = gsap.context(() => {
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    void loadGsap().then((gsap) => {
+      if (cancelled) return;
+      const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
       // Multi-speed vertical column parallax + staggered entrance on desktop
@@ -221,9 +229,13 @@ export function WorkPage() {
           );
         });
       });
-    }, gridRef);
-
-    return () => ctx.revert();
+      }, gridRef);
+      cleanup = () => ctx.revert();
+    });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
   }, [loading, data, filtered]);
 
   if (loading || !data) {
@@ -296,6 +308,7 @@ export function WorkPage() {
               <div ref={mobileGridRef} className="max-w-md lg:hidden">
                 <WorkMasonryCard
                   project={filtered[0]}
+                  priority
                   heightClass="h-[280px] sm:h-[360px]"
                 />
               </div>
@@ -314,10 +327,11 @@ export function WorkPage() {
                       MOBILE_COLUMN_OFFSETS[colIdx]
                     }`}
                   >
-                    {colItems.map(({ project }, itemPos) => (
+                    {colItems.map(({ project, index }, itemPos) => (
                       <WorkMasonryCard
                         key={project.id}
                         project={project}
+                        priority={index < 4}
                         heightClass={
                           MOBILE_COL_HEIGHTS[colIdx][itemPos % MOBILE_COL_HEIGHTS[colIdx].length]
                         }
@@ -347,6 +361,7 @@ export function WorkPage() {
                     <WorkMasonryCard
                       key={project.id}
                       project={project}
+                      priority={index < 4}
                       heightClass={CARD_HEIGHTS[(index + colIdx) % CARD_HEIGHTS.length]}
                     />
                   ))}

@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import type { AdminAuthStatus } from '../types/agency';
 
 interface AuthContextValue {
@@ -66,9 +67,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [token]);
 
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
   useEffect(() => {
+    // Only hit the auth-status endpoint on admin routes — public visitors
+    // never need it, and skipping it removes a request from every page load.
+    if (!isAdminRoute) {
+      setChecking(false);
+      return;
+    }
     void refreshStatus();
-  }, [refreshStatus]);
+  }, [isAdminRoute, refreshStatus]);
 
   const login = useCallback(async (email: string, password: string) => {
     const res = await fetch('/api/admin/auth/login', {

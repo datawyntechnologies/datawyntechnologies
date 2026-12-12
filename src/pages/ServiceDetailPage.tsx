@@ -11,7 +11,7 @@ export function ServiceDetailPage() {
 
   if (loading || !data) {
     return (
-      <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-6 lg:px-10">
+      <div className="mx-auto flex min-h-[80vh] max-w-[1360px] items-center px-5 py-24 sm:px-6 lg:px-10">
         <div className="h-10 w-1/2 bg-[#F5F5F5] animate-pulse" />
       </div>
     );
@@ -101,6 +101,8 @@ export function ServiceDetailPage() {
               alt={service.title}
               title={service.title}
               aspectClass="aspect-[4/3] lg:h-full"
+              loading="eager"
+              fetchPriority="high"
             />
           </div>
         </div>

@@ -32,8 +32,27 @@ export function BlogPage() {
 
   if (loading || !data) {
     return (
-      <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-6 lg:px-10">
-        <div className="h-10 w-1/2 bg-[#F5F5F5] animate-pulse" />
+      <div className="mx-auto max-w-[1360px] px-5 pt-24 pb-10 sm:px-6 sm:pt-28 sm:pb-12 lg:px-10 lg:pt-32">
+        <div className="h-4 w-40 bg-[#F5F5F5] animate-pulse" />
+        <div className="mt-4 h-12 w-3/4 max-w-2xl bg-[#F5F5F5] animate-pulse" />
+        <div className="mt-8 flex gap-2">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-10 w-24 bg-[#F5F5F5] animate-pulse" />
+          ))}
+        </div>
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="border border-[#E5E5E5] bg-white">
+              <div className="aspect-[4/3] bg-[#F5F5F5] animate-pulse" />
+              <div className="p-5 sm:p-7 space-y-3">
+                <div className="h-3 w-1/3 bg-[#F5F5F5] animate-pulse" />
+                <div className="h-5 w-4/5 bg-[#F5F5F5] animate-pulse" />
+                <div className="h-3 w-full bg-[#F5F5F5] animate-pulse" />
+                <div className="h-3 w-2/3 bg-[#F5F5F5] animate-pulse" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -109,6 +128,8 @@ export function BlogPage() {
                       title={post.title}
                       aspectClass="aspect-[4/3]"
                       hoverZoom
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      fetchPriority={idx === 0 ? 'high' : 'auto'}
                       className="border-0 border-b border-[#E5E5E5]"
                     />
                     <div className="p-5 sm:p-7">

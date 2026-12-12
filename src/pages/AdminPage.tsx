@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import datawynLogo from '../assets/images/brand-logo.png';
-import brandIcon from '../assets/images/datawyn-logo-icon.png';
+import datawynLogo from '../assets/images/brand-logo.webp';
+import brandIcon from '../assets/images/datawyn-logo-icon.webp';
 import {
   AlertCircle,
   ArrowRight,

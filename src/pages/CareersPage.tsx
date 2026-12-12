@@ -22,8 +22,26 @@ export function CareersPage() {
 
   if (loading || !data) {
     return (
-      <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-6 lg:px-10">
-        <div className="h-10 w-1/2 bg-[#F5F5F5] animate-pulse" />
+      <div className="mx-auto max-w-[1360px] px-5 pt-24 pb-10 sm:px-6 sm:pt-28 sm:pb-12 lg:px-10 lg:pt-32">
+        <div className="h-4 w-24 bg-[#F5F5F5] animate-pulse" />
+        <div className="mt-4 h-12 w-3/4 max-w-2xl bg-[#F5F5F5] animate-pulse" />
+        <div className="mt-5 h-5 w-1/2 max-w-xl bg-[#F5F5F5] animate-pulse" />
+        <div className="mt-8 h-11 w-64 bg-[#F5F5F5] animate-pulse" />
+        <div className="mt-10 border-y border-[#E5E5E5]">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="flex flex-col justify-between gap-5 py-7 md:flex-row md:items-center"
+            >
+              <div className="max-w-2xl space-y-3">
+                <div className="h-3 w-2/5 bg-[#F5F5F5] animate-pulse" />
+                <div className="h-6 w-3/5 bg-[#F5F5F5] animate-pulse" />
+                <div className="h-4 w-4/5 bg-[#F5F5F5] animate-pulse" />
+              </div>
+              <div className="h-11 w-full sm:w-32 bg-[#F5F5F5] animate-pulse" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { OptimizedImage } from './OptimizedImage';
 
 interface MediaFrameProps {
   src?: string;
@@ -7,6 +8,8 @@ interface MediaFrameProps {
   aspectClass?: string;
   className?: string;
   hoverZoom?: boolean;
+  loading?: 'lazy' | 'eager';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export function MediaFrame({
@@ -16,6 +19,8 @@ export function MediaFrame({
   aspectClass = 'aspect-[4/3]',
   className = '',
   hoverZoom = false,
+  loading = 'lazy',
+  fetchPriority,
 }: MediaFrameProps) {
   const [failed, setFailed] = useState(false);
 
@@ -26,11 +31,13 @@ export function MediaFrame({
       className={`relative overflow-hidden bg-[#F5F5F5] border border-[#E5E5E5] ${aspectClass} ${className}`}
     >
       {!showFallback ? (
-        <img
+        <OptimizedImage
           src={src}
           alt={alt}
           referrerPolicy="no-referrer"
-          loading="lazy"
+          loading={loading}
+          fetchPriority={fetchPriority}
+          decoding="async"
           onError={() => setFailed(true)}
           className={`h-full w-full object-contain contrast-105 ${
             hoverZoom

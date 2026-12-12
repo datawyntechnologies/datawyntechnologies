@@ -1,18 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type gsap from 'gsap';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useAgency } from '../context/AgencyContext';
 import { SeoHead } from '../components/SeoHead';
 import { Reveal } from '../components/EditorialMotion';
+import { OptimizedImage } from '../components/OptimizedImage';
 import {
   CLIENT_CARD_TILTS,
   CLIENT_SHOWCASE,
   ClientLogoMark,
 } from '../components/ClientLogos';
 
-gsap.registerPlugin(ScrollTrigger);
+import { getGsap, loadGsap } from '../lib/loadGsap';
 
 const INDUSTRY_CATEGORIES = [
   {
@@ -77,7 +77,11 @@ export function ServicesPage() {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    const ctx = gsap.context(() => {
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    void loadGsap().then((gsap) => {
+      if (cancelled) return;
+      const ctx = gsap.context(() => {
       // 1. Hero entrance & subtle recede as Intro curtain rises over it
       gsap.fromTo(
         '.services-hero-stagger',
@@ -177,11 +181,15 @@ export function ServicesPage() {
           }
         );
       }
-    }, rootRef);
-
+      }, rootRef);
+      cleanup = () => {
+        clientsTweenRef.current = null;
+        ctx.revert();
+      };
+    });
     return () => {
-      clientsTweenRef.current = null;
-      ctx.revert();
+      cancelled = true;
+      cleanup?.();
     };
   }, [loading, data]);
 
@@ -273,10 +281,13 @@ export function ServicesPage() {
               <span className="inline-flex items-center justify-center gap-3 sm:gap-5 align-middle">
                 <span>digital</span>
                 <span className="inline-block h-[0.76em] w-[1.22em] overflow-hidden rounded-xl border border-black/15 bg-white shadow-[0_14px_35px_rgba(0,0,0,0.12)] align-middle translate-y-[0.04em]">
-                  <img
+                  <OptimizedImage
                     src={company.heroImage || '/src/assets/images/hero_agency_architecture_1795898969568.jpg'}
                     alt={`${company.brandName} systems architecture`}
                     referrerPolicy="no-referrer"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                     className="h-full w-full object-cover grayscale contrast-110"
                   />
                 </span>
@@ -375,10 +386,12 @@ export function ServicesPage() {
                         className="group block overflow-hidden rounded-2xl border border-[#DCDCDC] bg-white shadow-sm"
                       >
                         <div className="aspect-[16/10] w-full overflow-hidden bg-[#EAEAEA]">
-                          <img
+                          <OptimizedImage
                             src={service.coverImage}
                             alt={service.title}
                             referrerPolicy="no-referrer"
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover grayscale contrast-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                           />
                         </div>
@@ -494,10 +507,12 @@ export function ServicesPage() {
                   WORK_CARD_ANGLES[idx % WORK_CARD_ANGLES.length]
                 }`}
               >
-                <img
+                <OptimizedImage
                   src={project.coverImage}
                   alt={project.title}
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover grayscale contrast-110 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35" />
@@ -630,12 +645,12 @@ export function ServicesPage() {
           className="mt-10 sm:mt-14 w-full overflow-hidden"
           onMouseEnter={() => {
             if (clientsTweenRef.current) {
-              gsap.to(clientsTweenRef.current, { timeScale: 0.25, duration: 0.4, ease: 'power2.out' });
+              getGsap()?.to(clientsTweenRef.current, { timeScale: 0.25, duration: 0.4, ease: 'power2.out' });
             }
           }}
           onMouseLeave={() => {
             if (clientsTweenRef.current) {
-              gsap.to(clientsTweenRef.current, { timeScale: 1, duration: 0.4, ease: 'power2.out' });
+              getGsap()?.to(clientsTweenRef.current, { timeScale: 1, duration: 0.4, ease: 'power2.out' });
             }
           }}
         >
@@ -672,10 +687,12 @@ export function ServicesPage() {
         <div className="mx-auto max-w-[1360px] px-5 sm:px-6 lg:px-10">
           <Reveal className="overflow-hidden rounded-2xl border border-[#E5E5E5] bg-[#F7F7F5] grid grid-cols-1 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-5 min-h-[260px] bg-[#EAEAEA]">
-              <img
+              <OptimizedImage
                 src={company.aboutImage || '/src/assets/images/about_studio_team_1795898970749.jpg'}
                 alt={`${company.brandName} engineering leadership`}
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover grayscale contrast-105"
               />
             </div>

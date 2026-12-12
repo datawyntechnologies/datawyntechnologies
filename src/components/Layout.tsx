@@ -1,10 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import gsap from 'gsap';
 import { ArrowUpRight } from 'lucide-react';
+import { OptimizedImage } from './OptimizedImage';
 import { useAgency } from '../context/AgencyContext';
-import logo from '../assets/images/datawyn-logo-icon.png';
-import brandLogo from '../assets/images/brand-logo.png';
+import logo from '../assets/images/datawyn-logo-icon.webp';
+import brandLogo from '../assets/images/brand-logo.webp';
+
+type Gsap = (typeof import('gsap'))['default'];
+let gsapModule: Gsap | null = null;
+let gsapPromise: Promise<Gsap> | null = null;
+function loadGsap(): Promise<Gsap> {
+  if (!gsapPromise) {
+    gsapPromise = import('gsap').then((m) => {
+      gsapModule = m.default;
+      return m.default;
+    });
+  }
+  return gsapPromise;
+}
 
 const PRIMARY_MENU_ITEMS = [
   {
@@ -105,13 +118,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
     };
   }, [menuOpen]);
 
-  // GSAP entrance timeline when menuOpen becomes true
+  // GSAP entrance timeline when menuOpen becomes true (gsap loads on demand)
   useEffect(() => {
     if (!menuOpen) return;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    const ctx = gsap.context(() => {
+    let cancelled = false;
+    let ctx: { revert: () => void } | undefined;
+    void loadGsap().then((gsap) => {
+      if (cancelled) return;
+      ctx = gsap.context(() => {
       if (backdropRef.current) {
         gsap.fromTo(
           backdropRef.current,
@@ -148,9 +165,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
           { opacity: 1, y: 0, duration: 0.35, delay: 0.22, ease: 'power3.out' }
         );
       }
+      });
     });
 
-    return () => ctx.revert();
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, [menuOpen]);
 
   function openMenu() {
@@ -163,7 +184,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   function closeMenu(afterClose?: () => void) {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !cardRef.current || !backdropRef.current) {
+    const gsap = gsapModule;
+    if (prefersReduced || !cardRef.current || !backdropRef.current || !gsap) {
       setMenuOpen(false);
       afterClose?.();
       return;
@@ -217,7 +239,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               aria-label={company?.brandName || 'Datawyn Technologies Home'}
               className="flex items-center gap-2 rounded-lg px-3 py-2 min-h-[40px] text-[#0A0A0A] transition-colors hover:bg-[#F5F5F5] whitespace-nowrap shrink-0"
             >
-              <img src={logo} alt="Datawyn Technologies" className="w-12" />
+              <img src={logo} alt="Datawyn Technologies" width={384} height={261} decoding="async" className="w-12" />
               {/* <DatawynMark className="h-4 w-5 text-[#0A0A0A]" /> */}
               <span className="font-display uppercase text-sm font-bold tracking-tight">
                 {brandShort}
@@ -260,7 +282,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 onClick={() => handleNavigate('/')}
                 className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-[#0A0A0A] min-h-[40px] cursor-pointer"
               >
-                 <img src={logo} alt="Datawyn Technologies" className="w-12" />
+                 <img src={logo} alt="Datawyn Technologies" width={384} height={261} decoding="async" className="w-12" />
                 {/* <DatawynMark className="h-4 w-5" /> */}
                 <span className='uppercase'>{brandShort.toLowerCase()}</span>
               </button>
@@ -302,10 +324,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                         isActive ? 'mr-4 w-20 h-12 opacity-100 scale-100' : 'mr-0 w-0 h-12 opacity-0 scale-90 border-0'
                       }`}
                     >
-                      <img
+                      <OptimizedImage
                         src={item.preview}
                         alt=""
                         referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover grayscale contrast-110"
                       />
                     </div>
@@ -386,7 +410,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   to="/"
                   className="inline-block font-display text-2xl sm:text-[1.75rem] font-extrabold tracking-[-0.03em] uppercase text-white"
                 >
-                  <img src={brandLogo} alt="Datawyn Technologies" className="w-40 md:w-60 filter invert" />
+                  <img src={brandLogo} alt="Datawyn Technologies" width={615} height={406} loading="lazy" decoding="async" className="w-40 md:w-60 filter invert" />
                   {/* {brandShort.toUpperCase()} */}
                 </Link>
                 <p className="mt-4 max-w-xs sm:max-w-sm text-sm leading-relaxed text-[#A3A3A3]">

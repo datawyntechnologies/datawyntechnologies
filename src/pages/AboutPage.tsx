@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type gsap from 'gsap';
 import { ArrowLeft, ArrowRight, Globe } from 'lucide-react';
 import { useAgency } from '../context/AgencyContext';
 import { SeoHead } from '../components/SeoHead';
 import { Reveal } from '../components/EditorialMotion';
 import { MediaFrame } from '../components/MediaFrame';
+import { OptimizedImage } from '../components/OptimizedImage';
 import { MobileCarousel } from '../components/MobileCarousel';
 import type { TeamMemberRecord } from '../types/agency';
 import {
@@ -15,7 +15,7 @@ import {
   ClientLogoMark,
 } from '../components/ClientLogos';
 
-gsap.registerPlugin(ScrollTrigger);
+import { getGsap, getScrollTrigger, loadGsap } from '../lib/loadGsap';
 
 function TeamMemberCard({ member }: { member: TeamMemberRecord }) {
   const socials = [
@@ -71,11 +71,12 @@ function TeamMemberCard({ member }: { member: TeamMemberRecord }) {
         <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EAEAE6]">
           {member.avatar ? (
             <div className="team-portrait-parallax h-full w-full will-change-transform">
-              <img
+              <OptimizedImage
                 src={member.avatar}
                 alt={`${member.name}, ${member.role}`}
                 referrerPolicy="no-referrer"
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full scale-[1.06] object-cover object-top grayscale contrast-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.1]"
               />
             </div>
@@ -249,7 +250,11 @@ export function AboutPage() {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    const ctx = gsap.context(() => {
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    void loadGsap().then((gsap) => {
+      if (cancelled) return;
+      const ctx = gsap.context(() => {
       // 1. Hero Entrance & Floating Studio Cards Cursor Parallax
       gsap.fromTo(
         '.about-hero-stagger',
@@ -343,7 +348,7 @@ export function AboutPage() {
       mm.add('(min-width: 1024px)', () => {
         const blocks = gsap.utils.toArray<HTMLElement>('.principle-desktop-block');
         blocks.forEach((block, idx) => {
-          ScrollTrigger.create({
+          getScrollTrigger()!.create({
             trigger: block,
             start: 'top 52%',
             end: 'bottom 48%',
@@ -400,11 +405,15 @@ export function AboutPage() {
           }
         );
       }
-    }, rootRef);
-
+      }, rootRef);
+      cleanup = () => {
+        clientsTweenRef.current = null;
+        ctx.revert();
+      };
+    });
     return () => {
-      clientsTweenRef.current = null;
-      ctx.revert();
+      cancelled = true;
+      cleanup?.();
     };
   }, [loading, data]);
 
@@ -415,10 +424,24 @@ export function AboutPage() {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    const ric =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback.bind(window)
+        : null;
+    const cic =
+      typeof window.cancelIdleCallback === 'function'
+        ? window.cancelIdleCallback.bind(window)
+        : null;
+    const init = () => {
+      if (cancelled) return;
+      void loadGsap().then((gsap) => {
+        if (cancelled) return;
+        const ctx = gsap.context(() => {
+        const mm = gsap.matchMedia();
 
-      // Desktop (>= lg): multi-speed column vertical parallax + staggered card entrance + portrait scrub
+        // Desktop (>= lg): multi-speed column vertical parallax + staggered card entrance + portrait scrub
       mm.add('(min-width: 1024px)', () => {
         if (filteredTeam.length >= 3 && teamGridRef.current) {
           const speeds = [0, -56, -24];
@@ -558,9 +581,20 @@ export function AboutPage() {
           );
         }
       });
-    }, teamAnchorRef);
-
-    return () => ctx.revert();
+        }, teamAnchorRef);
+        cleanup = () => ctx.revert();
+      });
+    };
+    const idleId = ric ? ric(init, { timeout: 2500 }) : window.setTimeout(init, 0);
+    return () => {
+      cancelled = true;
+      if (ric && cic) {
+        cic(idleId as number);
+      } else {
+        window.clearTimeout(idleId as number);
+      }
+      cleanup?.();
+    };
   }, [loading, data, selectedDepartment, filteredTeam.length]);
 
   const testimonialsCount = data?.testimonials.length ?? 0;
@@ -582,11 +616,18 @@ export function AboutPage() {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    gsap.fromTo(
-      el,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }
-    );
+    let cancelled = false;
+    void loadGsap().then((gsap) => {
+      if (cancelled || !el.isConnected) return;
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [activeTestimonialIdx]);
 
   function handleHeroMouseMove(e: React.MouseEvent<HTMLElement>) {
@@ -708,10 +749,12 @@ export function AboutPage() {
                   }}
                   className="h-full w-full overflow-hidden rounded-xl border border-black/10 bg-white shadow-[0_18px_45px_rgba(0,0,0,0.08)] will-change-transform"
                 >
-                  <img
+                  <OptimizedImage
                     src={frame.img}
                     alt={frame.label}
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover grayscale contrast-105"
                   />
                 </div>
@@ -777,6 +820,8 @@ export function AboutPage() {
                   title={company.brandName}
                   aspectClass="aspect-[16/10] lg:h-full lg:aspect-auto"
                   className="rounded-2xl"
+                  loading="eager"
+                  fetchPriority="high"
                 />
               </div>
 
@@ -1104,12 +1149,12 @@ export function AboutPage() {
           className="mt-10 sm:mt-12 w-full overflow-hidden"
           onMouseEnter={() => {
             if (clientsTweenRef.current) {
-              gsap.to(clientsTweenRef.current, { timeScale: 0.25, duration: 0.4, ease: 'power2.out' });
+              getGsap()?.to(clientsTweenRef.current, { timeScale: 0.25, duration: 0.4, ease: 'power2.out' });
             }
           }}
           onMouseLeave={() => {
             if (clientsTweenRef.current) {
-              gsap.to(clientsTweenRef.current, { timeScale: 1, duration: 0.4, ease: 'power2.out' });
+              getGsap()?.to(clientsTweenRef.current, { timeScale: 1, duration: 0.4, ease: 'power2.out' });
             }
           }}
         >
