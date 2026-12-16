@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import brandLogo from '../assets/images/brand-logo.webp';
+import brandLogo from '../assets/images/datawyn-logo-icon.webp';
 
 type Gsap = (typeof import('gsap'))['default'];
 let gsapModule: Gsap | null = null;
@@ -209,15 +209,15 @@ export function SiteLoader() {
           </div>
 
           {/* Center brand mark */}
-          <div className="flex flex-col items-center gap-6 sm:gap-8">
+          <div className="flex flex-col items-center gap-3 sm:gap-5">
             <div ref={markRef} className="opacity-0">
               <img
                 src={brandLogo}
                 alt="Datawyn Technologies"
                 width={615}
-                height={406}
+                
                 decoding="async"
-                className="h-10 w-auto sm:h-14"
+                className="w-auto h-18"
               />
             </div>
             <div className="flex overflow-hidden font-display text-3xl font-extrabold uppercase tracking-[-0.02em] text-[#0A0A0A] sm:text-5xl">

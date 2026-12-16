@@ -354,13 +354,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
               >
                 Contact
               </button>
-              {/* <button
-                type="button"
-                onClick={() => handleNavigate('/admin')}
-                className="w-fit min-h-[40px] flex items-center py-1.5 text-sm font-semibold text-[#525252] transition-colors hover:text-[#0A0A0A] cursor-pointer"
-              >
-                Admin CMS
-              </button> */}
             </div>
 
             {/* Bottom 3 Action Buttons */}

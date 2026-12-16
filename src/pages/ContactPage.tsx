@@ -158,7 +158,7 @@ export function ContactPage() {
                         minLength={2}
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="Alex Morgan"
+                        placeholder="Enter Your Name"
                         className="mt-1.5 h-11 w-full border border-[#D4D4D4] bg-white px-3.5 text-base sm:text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
                       />
                     </div>
@@ -171,7 +171,7 @@ export function ContactPage() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="alex@company.com"
+                        placeholder="Your Email Address"
                         className="mt-1.5 h-11 w-full border border-[#D4D4D4] bg-white px-3.5 text-base sm:text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
                       />
                     </div>
@@ -186,7 +186,7 @@ export function ContactPage() {
                         type="text"
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
-                        placeholder="Acme Corp"
+                        placeholder="Enter Your Organization"
                         className="mt-1.5 h-11 w-full border border-[#D4D4D4] bg-white px-3.5 text-base sm:text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
                       />
                     </div>
@@ -198,7 +198,7 @@ export function ContactPage() {
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+1 (415) 555-0192"
+                        placeholder="Enter Your Number"
                         className="mt-1.5 h-11 w-full border border-[#D4D4D4] bg-white px-3.5 text-base sm:text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
                       />
                     </div>
