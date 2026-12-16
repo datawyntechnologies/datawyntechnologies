@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AgencyProvider } from './context/AgencyContext';
 import { AuthProvider } from './context/AuthContext';
 import { Layout } from './components/Layout';
+import { SiteLoader } from './components/SiteLoader';
 
 const HomePage = lazy(() =>
   import('./pages/HomePage').then((m) => ({ default: m.HomePage }))
@@ -64,6 +65,7 @@ export default function App() {
       <AgencyProvider>
         <AuthProvider>
           <ScrollToTop />
+          <SiteLoader />
           <Layout>
             <Suspense fallback={<RouteFallback />}>
               <Routes>
