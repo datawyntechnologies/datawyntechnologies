@@ -16,6 +16,7 @@ import {
 } from '../components/ClientLogos';
 
 import { getGsap, getScrollTrigger, loadGsap } from '../lib/loadGsap';
+import { lenis } from '../lib/lenis';
 
 function TeamMemberCard({ member }: { member: TeamMemberRecord }) {
   const socials = [
@@ -648,13 +649,17 @@ export function AboutPage() {
   }
 
   function scrollToTeam() {
-    teamAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (teamAnchorRef.current) {
+      lenis.scrollTo(teamAnchorRef.current, { offset: -80 });
+    }
   }
 
   function scrollToPrincipleDesktop(idx: number) {
     setActivePrincipleIdx(idx);
     const el = document.getElementById(`principle-step-${idx}`);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (el) {
+      lenis.scrollTo(el, { offset: -80 });
+    }
   }
 
   if (loading || !data) {

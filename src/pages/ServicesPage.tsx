@@ -13,6 +13,7 @@ import {
 } from '../components/ClientLogos';
 
 import { getGsap, loadGsap } from '../lib/loadGsap';
+import { lenis } from '../lib/lenis';
 
 const INDUSTRY_CATEGORIES = [
   {
@@ -228,7 +229,7 @@ export function ServicesPage() {
   function scrollToChapter(idx: number) {
     const el = chapterRefs.current[idx];
     if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    lenis.scrollTo(el, { offset: -80 });
   }
 
   if (loading || !data) {

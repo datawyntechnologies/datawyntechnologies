@@ -90,13 +90,22 @@ const SERVICE_CARD_THEMES = [
   'bg-[#262626] text-white border-[#404040]',
 ];
 
+// const WORK_CARD_ANGLES = [
+//   '-rotate-[2.5deg] -translate-y-1.5 md:-translate-y-2',
+//   'rotate-[2deg] translate-y-3 md:translate-y-5',
+//   '-rotate-[2.2deg] -translate-y-2.5 md:-translate-y-4',
+//   'rotate-[2.4deg] translate-y-2.5 md:translate-y-4',
+//   '-rotate-[2deg] -translate-y-2 md:-translate-y-3',
+//   'rotate-[2deg] translate-y-2 md:translate-y-3',
+// ];
+
 const WORK_CARD_ANGLES = [
-  '-rotate-[2.5deg] -translate-y-1.5 md:-translate-y-2',
-  'rotate-[2deg] translate-y-3 md:translate-y-5',
-  '-rotate-[2.2deg] -translate-y-2.5 md:-translate-y-4',
-  'rotate-[2.4deg] translate-y-2.5 md:translate-y-4',
-  '-rotate-[2deg] -translate-y-2 md:-translate-y-3',
-  'rotate-[2deg] translate-y-2 md:translate-y-3',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
 ];
 
 const CLIENT_CARD_TILTS = [
@@ -270,74 +279,74 @@ export function HomePage() {
     void loadGsap().then((gsap) => {
       if (cancelled) return;
       const ctx = gsap.context(() => {
-      // 1. Hero Entrance & Floating Cards Parallax + Cursor quickTo setup
-      gsap.fromTo(
-        '.hero-stagger',
-        { opacity: 0, y: 28 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.75,
-          stagger: 0.08,
-          ease: 'power4.out',
-        }
-      );
-
-      const depths = [24, 34, 28, 38, 26];
-      quickToRef.current = heroCursorInnerRef.current.map((el, i) => {
-        if (!el) return { x: () => { }, y: () => { }, depth: 0 };
-        return {
-          x: gsap.quickTo(el, 'x', { duration: 0.65, ease: 'power3.out' }),
-          y: gsap.quickTo(el, 'y', { duration: 0.65, ease: 'power3.out' }),
-          depth: depths[i] ?? 26,
-        };
-      });
-
-      heroCardsRef.current.forEach((card, idx) => {
-        if (!card) return;
+        // 1. Hero Entrance & Floating Cards Parallax + Cursor quickTo setup
         gsap.fromTo(
-          card,
-          { opacity: 0, scale: 0.9, y: 24 },
+          '.hero-stagger',
+          { opacity: 0, y: 28 },
           {
             opacity: 1,
-            scale: 1,
             y: 0,
-            duration: 0.8,
-            delay: 0.15 + idx * 0.07,
-            ease: 'power3.out',
+            duration: 0.75,
+            stagger: 0.08,
+            ease: 'power4.out',
           }
         );
 
-        const yShift = idx % 2 === 0 ? -70 : -110;
-        const xShift = idx < 2 ? -40 : 40;
-        gsap.to(card, {
-          y: yShift,
-          x: xShift,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: aboutSheetRef.current,
-            start: 'top bottom',
-            end: 'top top',
-            scrub: true,
-          },
+        const depths = [24, 34, 28, 38, 26];
+        quickToRef.current = heroCursorInnerRef.current.map((el, i) => {
+          if (!el) return { x: () => { }, y: () => { }, depth: 0 };
+          return {
+            x: gsap.quickTo(el, 'x', { duration: 0.65, ease: 'power3.out' }),
+            y: gsap.quickTo(el, 'y', { duration: 0.65, ease: 'power3.out' }),
+            depth: depths[i] ?? 26,
+          };
         });
-      });
 
-      // 2. Hero recedes back while About sheet rises smoothly over it
-      if (heroInnerRef.current && aboutSheetRef.current) {
-        gsap.to(heroInnerRef.current, {
-          scale: 0.91,
-          opacity: 0.28,
-          y: -30,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: aboutSheetRef.current,
-            start: 'top bottom',
-            end: 'top 15%',
-            scrub: true,
-          },
+        heroCardsRef.current.forEach((card, idx) => {
+          if (!card) return;
+          gsap.fromTo(
+            card,
+            { opacity: 0, scale: 0.9, y: 24 },
+            {
+              opacity: 1,
+              scale: 1,
+              y: 0,
+              duration: 0.8,
+              delay: 0.15 + idx * 0.07,
+              ease: 'power3.out',
+            }
+          );
+
+          const yShift = idx % 2 === 0 ? -70 : -110;
+          const xShift = idx < 2 ? -40 : 40;
+          gsap.to(card, {
+            y: yShift,
+            x: xShift,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: aboutSheetRef.current,
+              start: 'top bottom',
+              end: 'top top',
+              scrub: true,
+            },
+          });
         });
-      }
+
+        // 2. Hero recedes back while About sheet rises smoothly over it
+        if (heroInnerRef.current && aboutSheetRef.current) {
+          gsap.to(heroInnerRef.current, {
+            scale: 0.91,
+            opacity: 0.28,
+            y: -30,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: aboutSheetRef.current,
+              start: 'top bottom',
+              end: 'top 15%',
+              scrub: true,
+            },
+          });
+        }
       }, rootRef);
       heroCleanup = () => {
         clientsTweenRef.current = null;
@@ -1280,10 +1289,10 @@ export function HomePage() {
                   Start a Conversation
                 </p>
                 <h2 className="mt-3 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white lg:text-4xl text-balance">
-                 Ready to grow your business with the right digital solutions?
+                  Ready to grow your business with the right digital solutions?
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-[#D4D4D4] sm:text-base">
-               From professional website development and e-commerce solutions to custom CRM software, branding, and digital marketing, we help businesses turn ideas into impactful digital experiences. Let's create something that moves your business forward.
+                  From professional website development and e-commerce solutions to custom CRM software, branding, and digital marketing, we help businesses turn ideas into impactful digital experiences. Let's create something that moves your business forward.
                 </p>
               </div>
               <Link

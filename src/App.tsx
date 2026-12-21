@@ -4,6 +4,7 @@ import { AgencyProvider } from './context/AgencyContext';
 import { AuthProvider } from './context/AuthContext';
 import { Layout } from './components/Layout';
 import { SiteLoader } from './components/SiteLoader';
+import { lenis } from './lib/lenis';
 
 const HomePage = lazy(() =>
   import('./pages/HomePage').then((m) => ({ default: m.HomePage }))
@@ -46,7 +47,7 @@ const AdminPage = lazy(() =>
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    lenis.scrollTo(0, { immediate: true });
   }, [pathname]);
   return null;
 }

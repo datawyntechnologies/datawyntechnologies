@@ -22,12 +22,16 @@ export function getScrollTrigger(): ScrollTriggerClass | null {
 export function loadGsap(): Promise<Gsap> {
   if (!gsapPromise) {
     gsapPromise = Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(
-      ([gsapModule, scrollTriggerModule]) => {
+      async ([gsapModule, scrollTriggerModule]) => {
         const gsap = gsapModule.default;
         const ScrollTrigger =
           (scrollTriggerModule as { ScrollTrigger?: ScrollTriggerClass }).ScrollTrigger ??
           (scrollTriggerModule as { default?: ScrollTriggerClass }).default;
         gsap.registerPlugin(ScrollTrigger as Parameters<typeof gsap.registerPlugin>[0]);
+        if (ScrollTrigger) {
+          const { lenis } = await import('./lenis');
+          lenis.on('scroll', ScrollTrigger.update);
+        }
         gsapInstance = gsap;
         scrollTriggerClass = ScrollTrigger ?? null;
         return gsap;
