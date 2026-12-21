@@ -38,13 +38,22 @@ const INDUSTRY_CATEGORIES = [
   },
 ];
 
+// const WORK_CARD_ANGLES = [
+//   'md:-rotate-[2.5deg] md:-translate-y-2',
+//   'md:rotate-[2deg] md:translate-y-5',
+//   'md:-rotate-[2.2deg] md:-translate-y-4',
+//   'md:rotate-[2.4deg] md:translate-y-4',
+//   'md:-rotate-[2deg] md:-translate-y-3',
+//   'md:rotate-[2deg] md:translate-y-3',
+// ];
+
 const WORK_CARD_ANGLES = [
-  'md:-rotate-[2.5deg] md:-translate-y-2',
-  'md:rotate-[2deg] md:translate-y-5',
-  'md:-rotate-[2.2deg] md:-translate-y-4',
-  'md:rotate-[2.4deg] md:translate-y-4',
-  'md:-rotate-[2deg] md:-translate-y-3',
-  'md:rotate-[2deg] md:translate-y-3',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
 ];
 
 const CHAPTER_SURFACES = [
@@ -83,105 +92,105 @@ export function ServicesPage() {
     void loadGsap().then((gsap) => {
       if (cancelled) return;
       const ctx = gsap.context(() => {
-      // 1. Hero entrance & subtle recede as Intro curtain rises over it
-      gsap.fromTo(
-        '.services-hero-stagger',
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.75, stagger: 0.08, ease: 'power4.out' }
-      );
-
-      if (heroInnerRef.current && introSheetRef.current) {
-        gsap.to(heroInnerRef.current, {
-          scale: 0.91,
-          opacity: 0.28,
-          y: -26,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: introSheetRef.current,
-            start: 'top bottom',
-            end: 'top 15%',
-            scrub: true,
-          },
-        });
-      }
-
-      // 2. Selected Work sticky horizontal parade (matches reference video)
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 768px)', () => {
-        const section = workSectionRef.current;
-        const track = workTrackRef.current;
-        if (!section || !track) return;
-
-        gsap.set(track, { x: () => window.innerWidth * 0.98 });
-
-        gsap.to(track, {
-          x: () => -(track.scrollWidth - window.innerWidth + 48),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            scrub: 0.75,
-            start: () => `top+=${Math.round(window.innerHeight * 0.92)} top`,
-            end: () => `+=${Math.round(window.innerHeight * 1.42)}`,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              if (progressCircleRef.current) {
-                const circumference = 113.1;
-                progressCircleRef.current.style.strokeDashoffset = String(
-                  circumference * (1 - self.progress)
-                );
-              }
-            },
-          },
-        });
-      });
-
-      // 3. Clients marquee: Left-to-right default loop + scroll-driven shift
-      if (clientsSectionRef.current && clientsTrackRef.current && clientsScrollShiftRef.current) {
-        const marqueeTween = gsap.fromTo(
-          clientsTrackRef.current,
-          { xPercent: -66.666667 },
-          {
-            xPercent: -33.333333,
-            duration: 32,
-            ease: 'none',
-            repeat: -1,
-          }
-        );
-        clientsTweenRef.current = marqueeTween;
-
-        let velocityTimeout: ReturnType<typeof setTimeout> | null = null;
-
+        // 1. Hero entrance & subtle recede as Intro curtain rises over it
         gsap.fromTo(
-          clientsScrollShiftRef.current,
-          { x: -140 },
-          {
-            x: 160,
+          '.services-hero-stagger',
+          { opacity: 0, y: 24 },
+          { opacity: 1, y: 0, duration: 0.75, stagger: 0.08, ease: 'power4.out' }
+        );
+
+        if (heroInnerRef.current && introSheetRef.current) {
+          gsap.to(heroInnerRef.current, {
+            scale: 0.91,
+            opacity: 0.28,
+            y: -26,
             ease: 'none',
             scrollTrigger: {
-              trigger: clientsSectionRef.current,
+              trigger: introSheetRef.current,
               start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.65,
+              end: 'top 15%',
+              scrub: true,
+            },
+          });
+        }
+
+        // 2. Selected Work sticky horizontal parade (matches reference video)
+        const mm = gsap.matchMedia();
+        mm.add('(min-width: 768px)', () => {
+          const section = workSectionRef.current;
+          const track = workTrackRef.current;
+          if (!section || !track) return;
+
+          gsap.set(track, { x: () => window.innerWidth * 0.98 });
+
+          gsap.to(track, {
+            x: () => -(track.scrollWidth - window.innerWidth + 48),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              scrub: 0.75,
+              start: () => `top+=${Math.round(window.innerHeight * 0.92)} top`,
+              end: () => `+=${Math.round(window.innerHeight * 1.42)}`,
+              invalidateOnRefresh: true,
               onUpdate: (self) => {
-                const boost = Math.min(3, 1 + Math.abs(self.getVelocity()) / 750);
-                gsap.to(marqueeTween, {
-                  timeScale: boost,
-                  duration: 0.2,
-                  overwrite: 'auto',
-                });
-                if (velocityTimeout) clearTimeout(velocityTimeout);
-                velocityTimeout = setTimeout(() => {
-                  gsap.to(marqueeTween, {
-                    timeScale: 1,
-                    duration: 0.75,
-                    ease: 'power2.out',
-                  });
-                }, 140);
+                if (progressCircleRef.current) {
+                  const circumference = 113.1;
+                  progressCircleRef.current.style.strokeDashoffset = String(
+                    circumference * (1 - self.progress)
+                  );
+                }
               },
             },
-          }
-        );
-      }
+          });
+        });
+
+        // 3. Clients marquee: Left-to-right default loop + scroll-driven shift
+        if (clientsSectionRef.current && clientsTrackRef.current && clientsScrollShiftRef.current) {
+          const marqueeTween = gsap.fromTo(
+            clientsTrackRef.current,
+            { xPercent: -66.666667 },
+            {
+              xPercent: -33.333333,
+              duration: 32,
+              ease: 'none',
+              repeat: -1,
+            }
+          );
+          clientsTweenRef.current = marqueeTween;
+
+          let velocityTimeout: ReturnType<typeof setTimeout> | null = null;
+
+          gsap.fromTo(
+            clientsScrollShiftRef.current,
+            { x: -140 },
+            {
+              x: 160,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: clientsSectionRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.65,
+                onUpdate: (self) => {
+                  const boost = Math.min(3, 1 + Math.abs(self.getVelocity()) / 750);
+                  gsap.to(marqueeTween, {
+                    timeScale: boost,
+                    duration: 0.2,
+                    overwrite: 'auto',
+                  });
+                  if (velocityTimeout) clearTimeout(velocityTimeout);
+                  velocityTimeout = setTimeout(() => {
+                    gsap.to(marqueeTween, {
+                      timeScale: 1,
+                      duration: 0.75,
+                      ease: 'power2.out',
+                    });
+                  }, 140);
+                },
+              },
+            }
+          );
+        }
       }, rootRef);
       cleanup = () => {
         clientsTweenRef.current = null;
@@ -454,11 +463,10 @@ export function ServicesPage() {
                         type="button"
                         onClick={() => scrollToChapter(stepIdx)}
                         aria-label={`Jump to ${stepService.title}`}
-                        className={`inline-flex items-center justify-center rounded-lg border text-[11px] font-semibold uppercase tracking-[0.08em] transition-all cursor-pointer ${
-                          isCurrent
+                        className={`inline-flex items-center justify-center rounded-lg border text-[11px] font-semibold uppercase tracking-[0.08em] transition-all cursor-pointer ${isCurrent
                             ? 'border-[#0A0A0A] bg-[#0A0A0A] px-3.5 py-2 text-white'
                             : 'h-8 w-8 border-[#D4D4D4] bg-white/80 font-mono text-[#737373] hover:border-[#0A0A0A] hover:text-[#0A0A0A]'
-                        }`}
+                          }`}
                       >
                         {isCurrent ? (
                           <span className="whitespace-nowrap">
@@ -504,9 +512,8 @@ export function ServicesPage() {
               <Link
                 key={project.id}
                 to={`/work/${project.slug}`}
-                className={`group relative block h-[370px] w-[82vw] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-white/15 bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] hover:z-20 md:h-[340px] md:w-[330px] md:max-w-none lg:h-[400px] lg:w-[390px] xl:h-[430px] xl:w-[415px] ${
-                  WORK_CARD_ANGLES[idx % WORK_CARD_ANGLES.length]
-                }`}
+                className={`group relative block h-[370px] w-[82vw] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-white/15 bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] hover:z-20 md:h-[340px] md:w-[330px] md:max-w-none lg:h-[400px] lg:w-[390px] xl:h-[430px] xl:w-[415px] ${WORK_CARD_ANGLES[idx % WORK_CARD_ANGLES.length]
+                  }`}
               >
                 <OptimizedImage
                   src={project.coverImage}
@@ -563,9 +570,8 @@ export function ServicesPage() {
                       className="flex h-7 items-center px-0.5 cursor-pointer"
                     >
                       <span
-                        className={`block h-1.5 rounded-full transition-all duration-300 ${
-                          idx === workMobileIdx ? 'w-6 bg-white' : 'w-1.5 bg-white/25'
-                        }`}
+                        className={`block h-1.5 rounded-full transition-all duration-300 ${idx === workMobileIdx ? 'w-6 bg-white' : 'w-1.5 bg-white/25'
+                          }`}
                       />
                     </button>
                   ))}
