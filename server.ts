@@ -414,6 +414,7 @@ export async function createApp(): Promise<{
       authenticated: Boolean(verified),
       adminEmail: verified?.email || (envPassword ? envEmail : undefined),
       dbMode: isMongoMode() ? 'mongodb' : 'local',
+      mongoConfigured: Boolean(process.env.MONGODB_URI?.trim()),
     });
   });
 

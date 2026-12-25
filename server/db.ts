@@ -199,32 +199,59 @@ function toPlain<T>(doc: unknown): T {
 
 export async function initDatabase(): Promise<{ mode: 'mongodb' | 'local' }> {
   const uri = process.env.MONGODB_URI?.trim();
-  if (uri) {
-    try {
-      // Bound the whole connect+seed attempt: on serverless a hung connection
-      // would otherwise stall every cold start until the function times out.
-      await Promise.race([
-        (async () => {
-          await mongoose.connect(uri, {
-            serverSelectionTimeoutMS: 5000,
-            connectTimeoutMS: 5000,
-            socketTimeoutMS: 10000,
-          });
-        })(),
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error('MongoDB init timed out')), 12000)
-        ),
-      ]);
-      mongoConnected = true;
-      return { mode: 'mongodb' };
-    } catch (err) {
-      console.warn('MongoDB connection failed, using persistent local store fallback:', (err as Error).message);
-      mongoConnected = false;
-      mongoose.disconnect().catch(() => {});
+  const onVercel = Boolean(process.env.VERCEL);
+
+  if (!uri) {
+    if (onVercel) {
+      // The ephemeral /tmp store loses all CMS content on every cold start.
+      // Fail loudly instead of silently serving an empty site.
+      throw new Error(
+        'MONGODB_URI is not configured. Set it in the Vercel project environment variables.'
+      );
     }
+    readLocalStore();
+    return { mode: 'local' };
   }
-  readLocalStore();
-  return { mode: 'local' };
+
+  try {
+    // Bound the whole connect+seed attempt: on serverless a hung connection
+    // would otherwise stall every cold start until the function times out.
+    await Promise.race([
+      (async () => {
+        await mongoose.connect(uri, {
+          serverSelectionTimeoutMS: 5000,
+          connectTimeoutMS: 5000,
+          socketTimeoutMS: 10000,
+        });
+      })(),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('MongoDB init timed out')), 12000)
+      ),
+    ]);
+    mongoConnected = true;
+    // Log only non-sensitive connection metadata for production diagnostics.
+    console.log(
+      `MongoDB connected (db: ${mongoose.connection.name || 'unknown'}, host: ${mongoose.connection.host || 'unknown'})`
+    );
+    return { mode: 'mongodb' };
+  } catch (err) {
+    const message = (err as Error).message;
+    console.error(
+      `MongoDB connection failed${onVercel ? ' on Vercel' : ''}: ${message}`
+    );
+    if (onVercel) {
+      // Never silently fall back to the ephemeral /tmp JSON store in
+      // production — surface the failure so it is visible in Runtime Logs.
+      throw new Error(
+        `MongoDB connection failed in production: ${message}. ` +
+          'Check MONGODB_URI and that Atlas Network Access allows Vercel IPs.'
+      );
+    }
+    mongoConnected = false;
+    mongoose.disconnect().catch(() => {});
+    readLocalStore();
+    return { mode: 'local' };
+  }
 }
 
 export function isMongoMode(): boolean {
