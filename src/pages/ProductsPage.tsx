@@ -10,8 +10,9 @@ function isExternalUrl(url: string): boolean {
 }
 
 function ProductCard({ product, priority = false }: { product: ProductRecord; priority?: boolean }) {
-  const url = product.landingPageUrl?.trim() || '#';
+  const url = product.landingPageUrl?.trim() || '';
   const external = isExternalUrl(url);
+  const technologies = product.technologies ?? [];
 
   const cardBody = (
     <>
@@ -61,9 +62,9 @@ function ProductCard({ product, priority = false }: { product: ProductRecord; pr
           {product.shortDescription}
         </p>
 
-        {product.technologies.length > 0 && (
+        {technologies.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-1.5">
-            {product.technologies.slice(0, 4).map((tech) => (
+            {technologies.slice(0, 4).map((tech) => (
               <span
                 key={tech}
                 className="rounded border border-[#E5E5E5] bg-[#FAFAFA] px-2 py-0.5 text-[10px] font-medium tracking-[0.05em] uppercase text-[#525252]"
@@ -71,9 +72,9 @@ function ProductCard({ product, priority = false }: { product: ProductRecord; pr
                 {tech}
               </span>
             ))}
-            {product.technologies.length > 4 && (
+            {technologies.length > 4 && (
               <span className="rounded border border-[#E5E5E5] bg-[#FAFAFA] px-2 py-0.5 text-[10px] font-medium tracking-[0.05em] uppercase text-[#737373]">
-                +{product.technologies.length - 4}
+                +{technologies.length - 4}
               </span>
             )}
           </div>
@@ -97,6 +98,10 @@ function ProductCard({ product, priority = false }: { product: ProductRecord; pr
 
   const className =
     'group flex flex-col overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white shadow-[0_14px_36px_rgba(0,0,0,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0A0A0A]/20 hover:shadow-[0_24px_60px_rgba(0,0,0,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]/30';
+
+  if (!url) {
+    return <div className={className}>{cardBody}</div>;
+  }
 
   if (external) {
     return (

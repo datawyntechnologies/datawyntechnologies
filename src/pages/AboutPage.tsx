@@ -844,7 +844,16 @@ export function AboutPage() {
                 {heroDescription}
               </p>
               <div className="about-hero-stagger mt-6 sm:mt-9 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4">
-                {isExternalCta(heroPrimaryLink) ? (
+                {isAnchorCta(heroPrimaryLink) ? (
+                  <button
+                    type="button"
+                    onClick={() => handleAnchorCta(heroPrimaryLink)}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0A0A0A] px-5 sm:px-6 py-2.5 sm:py-3 text-[11px] sm:text-xs font-semibold tracking-[0.06em] uppercase text-white transition-colors hover:bg-[#262626] whitespace-nowrap"
+                  >
+                    <span>{heroPrimaryLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                ) : isExternalCta(heroPrimaryLink) ? (
                   <a
                     href={heroPrimaryLink}
                     target="_blank"

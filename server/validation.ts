@@ -259,6 +259,16 @@ export const productInputSchema = z.object({
   displayOrder: z.number().int().min(0).max(9999).default(0),
 });
 
+// Hero CTA links may also be in-page anchors (e.g. "#leadership") which the
+// frontend scrolls to via Lenis; everything else must be a safe URL.
+const heroCtaLinkSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((val) => val === '' || val.startsWith('#') || isSafeUrl(val), {
+    message: 'Link must start with /, #, http://, or https://',
+  });
+
 export const pageHeroInputSchema = z.object({
   pageKey: z.enum(['home', 'about']),
   eyebrow: z.string().trim().max(120).default(''),
@@ -267,9 +277,9 @@ export const pageHeroInputSchema = z.object({
   headingSuffix: z.string().trim().max(160).default(''),
   description: z.string().trim().max(800).default(''),
   primaryCtaLabel: z.string().trim().max(60).default(''),
-  primaryCtaLink: safeUrlSchema.default(''),
+  primaryCtaLink: heroCtaLinkSchema.default(''),
   secondaryCtaLabel: z.string().trim().max(60).default(''),
-  secondaryCtaLink: safeUrlSchema.default(''),
+  secondaryCtaLink: heroCtaLinkSchema.default(''),
   heroImage: safeUrlSchema.default(''),
   secondaryImage: safeUrlSchema.default(''),
   floatingCards: z

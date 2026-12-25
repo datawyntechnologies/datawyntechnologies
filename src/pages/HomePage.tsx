@@ -9,6 +9,7 @@ import { MediaFrame } from '../components/MediaFrame';
 import { MobileCarousel } from '../components/MobileCarousel';
 import { OptimizedImage } from '../components/OptimizedImage';
 import { loadGsap } from '../lib/loadGsap';
+import { lenis } from '../lib/lenis';
 import { createHomeScrollScenes } from './homeScrollScenes';
 
 function ServiceCardIllustration({ index }: { index: number }) {
@@ -537,6 +538,15 @@ export function HomePage() {
   });
 
   const isExternalCta = (link: string) => /^https?:\/\//i.test(link.trim());
+  const isAnchorCta = (link: string) => link.trim().startsWith('#');
+
+  function handleAnchorCta(link: string) {
+    const id = link.trim().slice(1);
+    const el = id ? document.getElementById(id) : null;
+    if (el) {
+      lenis.scrollTo(el, { offset: -80 });
+    }
+  }
 
   return (
     <div ref={rootRef} className="relative bg-[#F7F7F5]">
@@ -645,7 +655,16 @@ export function HomePage() {
                 {heroDescription}
               </p>
               <div className="hero-stagger mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                {isExternalCta(heroPrimaryLink) ? (
+                {isAnchorCta(heroPrimaryLink) ? (
+                  <button
+                    type="button"
+                    onClick={() => handleAnchorCta(heroPrimaryLink)}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2.5 rounded-lg bg-[#0A0A0A] px-5 sm:px-6 py-3 text-xs font-semibold tracking-[0.06em] uppercase text-white transition-colors hover:bg-[#262626] whitespace-nowrap"
+                  >
+                    <span>{heroPrimaryLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                ) : isExternalCta(heroPrimaryLink) ? (
                   <a
                     href={heroPrimaryLink}
                     target="_blank"
@@ -664,7 +683,15 @@ export function HomePage() {
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 )}
-                {isExternalCta(heroSecondaryLink) ? (
+                {isAnchorCta(heroSecondaryLink) ? (
+                  <button
+                    type="button"
+                    onClick={() => handleAnchorCta(heroSecondaryLink)}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#D4D4D4] bg-white/90 px-5 py-3 text-xs font-semibold tracking-[0.06em] uppercase text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] whitespace-nowrap"
+                  >
+                    <span>{heroSecondaryLabel}</span>
+                  </button>
+                ) : isExternalCta(heroSecondaryLink) ? (
                   <a
                     href={heroSecondaryLink}
                     target="_blank"

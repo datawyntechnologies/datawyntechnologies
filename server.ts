@@ -208,6 +208,9 @@ export async function createApp(): Promise<{
       res.status(404).json({ error: 'Uploaded image not found.' });
     }
   );
+  // The image upload route accepts base64 payloads up to ~8mb; it must be
+  // parsed before the global 2mb JSON parser or large uploads get a 413.
+  app.use('/api/admin/upload-image', express.json({ limit: '8mb' }));
   app.use(express.json({ limit: '2mb' }));
 
   // Public bootstrap payload (company, services, portfolio, team, testimonials, published posts, open careers, seo)

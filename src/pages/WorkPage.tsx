@@ -127,7 +127,9 @@ export function WorkPage() {
   useEffect(() => {
     const el = filterScrollRef.current;
     if (!el) return;
-    const activeBtn = el.querySelector<HTMLElement>(`[data-category="${selectedCategory}"]`);
+    const activeBtn = el.querySelector<HTMLElement>(
+      `[data-category="${CSS.escape(selectedCategory)}"]`
+    );
     activeBtn?.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
         ? 'auto'
