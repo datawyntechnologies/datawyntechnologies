@@ -18,8 +18,10 @@ import {
   Inbox,
   Layers,
   LayoutDashboard,
+  LayoutTemplate,
   LogOut,
   MessageSquareQuote,
+  Package,
   RefreshCw,
   ShieldCheck,
   Users,
@@ -30,6 +32,7 @@ import { useAgency } from '../context/AgencyContext';
 import { SeoHead } from '../components/SeoHead';
 import {
   PortfolioAdminPanel,
+  ProductsAdminPanel,
   ServicesAdminPanel,
   TeamAdminPanel,
   TestimonialsAdminPanel,
@@ -38,6 +41,7 @@ import {
   CareersAdminPanel,
   CompanyAdminPanel,
   InquiriesAdminPanel,
+  PageHeroesAdminPanel,
   PostsAdminPanel,
   SeoAdminPanel,
 } from '../components/admin/AdminContentPanels';
@@ -48,8 +52,10 @@ import type {
   InquiryRecord,
   JobApplicationRecord,
   JobOpeningRecord,
+  PageHeroRecord,
   PortfolioRecord,
   PostRecord,
+  ProductRecord,
   SeoSettingRecord,
   ServiceRecord,
   TeamMemberRecord,
@@ -63,9 +69,11 @@ type AdminTab =
   | 'team'
   | 'testimonials'
   | 'posts'
+  | 'products'
   | 'careers'
   | 'inquiries'
   | 'company'
+  | 'heroes'
   | 'seo';
 
 interface AdminOverviewData {
@@ -76,6 +84,8 @@ interface AdminOverviewData {
   testimonials: TestimonialRecord[];
   posts: PostRecord[];
   careers: JobOpeningRecord[];
+  products: ProductRecord[];
+  pageHeroes: PageHeroRecord[];
   applications: JobApplicationRecord[];
   inquiries: InquiryRecord[];
   seoSettings: SeoSettingRecord[];
@@ -96,9 +106,11 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'team', label: 'Team', group: 'Content', icon: Users },
   { id: 'testimonials', label: 'Testimonials', group: 'Content', icon: MessageSquareQuote },
   { id: 'posts', label: 'Blog Posts', group: 'Content', icon: FileText },
+  { id: 'products', label: 'Products', group: 'Content', icon: Package },
   { id: 'careers', label: 'Careers & Apps', group: 'Pipeline', icon: Briefcase },
   { id: 'inquiries', label: 'Inquiries', group: 'Pipeline', icon: Inbox },
   { id: 'company', label: 'Company Info', group: 'Settings', icon: Building2 },
+  { id: 'heroes', label: 'Page Heroes', group: 'Settings', icon: LayoutTemplate },
   { id: 'seo', label: 'SEO Engine', group: 'Settings', icon: Globe },
 ];
 
@@ -183,6 +195,8 @@ export function AdminPage() {
         return overview.testimonials.length;
       case 'posts':
         return overview.posts.length;
+      case 'products':
+        return overview.products.length;
       case 'careers':
         return overview.careers.length + overview.applications.length;
       case 'inquiries':
@@ -760,6 +774,7 @@ export function AdminPage() {
                                     { label: 'Team Profiles', count: overview.team.length, target: 'team' as AdminTab },
                                     { label: 'Client Testimonials', count: overview.testimonials.length, target: 'testimonials' as AdminTab },
                                     { label: 'Blog & Insights', count: overview.posts.length, target: 'posts' as AdminTab },
+                                    { label: 'Products', count: overview.products.length, target: 'products' as AdminTab },
                                     { label: 'Company & Social Info', count: undefined, target: 'company' as AdminTab },
                                     { label: 'SEO & Sitemap Rules', count: overview.seoSettings.length, target: 'seo' as AdminTab },
                                   ].map((row) => (
@@ -831,6 +846,15 @@ export function AdminPage() {
                         />
                       )}
 
+                      {tab === 'products' && (
+                        <ProductsAdminPanel
+                          items={overview.products}
+                          authFetch={authFetch}
+                          onSaved={handleSaved}
+                          notify={notify}
+                        />
+                      )}
+
                       {tab === 'careers' && (
                         <CareersAdminPanel
                           careers={overview.careers}
@@ -853,6 +877,15 @@ export function AdminPage() {
                       {tab === 'company' && (
                         <CompanyAdminPanel
                           company={overview.company}
+                          authFetch={authFetch}
+                          onSaved={handleSaved}
+                          notify={notify}
+                        />
+                      )}
+
+                      {tab === 'heroes' && (
+                        <PageHeroesAdminPanel
+                          heroes={overview.pageHeroes}
                           authFetch={authFetch}
                           onSaved={handleSaved}
                           notify={notify}

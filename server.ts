@@ -22,6 +22,7 @@ import {
   createInquiry,
   createPortfolio,
   createPost,
+  createProduct,
   createService,
   createTeamMember,
   createTestimonial,
@@ -30,6 +31,7 @@ import {
   deleteInquiry,
   deletePortfolio,
   deletePost,
+  deleteProduct,
   deleteSeoSetting,
   deleteService,
   deleteTeamMember,
@@ -45,8 +47,10 @@ import {
   listApplications,
   listCareers,
   listInquiries,
+  listPageHeroes,
   listPortfolio,
   listPosts,
+  listProducts,
   listSeoSettings,
   listServices,
   listTeam,
@@ -57,9 +61,11 @@ import {
   updateInquiryStatus,
   updatePortfolio,
   updatePost,
+  updateProduct,
   updateService,
   updateTeamMember,
   updateTestimonial,
+  upsertPageHero,
   upsertSeoSetting,
 } from './server/db.js';
 import {
@@ -75,8 +81,10 @@ import {
   companyInfoInputSchema,
   inquiryInputSchema,
   jobApplicationInputSchema,
+  pageHeroInputSchema,
   portfolioInputSchema,
   postInputSchema,
+  productInputSchema,
   resolveSlug,
   seoSettingInputSchema,
   serviceInputSchema,
@@ -206,17 +214,29 @@ export async function createApp(): Promise<{
   // '/api/bootstrap' kept as an alias for older cached frontend bundles.
   app.get(['/api/data', '/api/bootstrap'], async (_req, res) => {
     try {
-      const [company, services, portfolio, team, testimonials, posts, careers, seoSettings] =
-        await Promise.all([
-          getCompanyInfo(),
-          listServices(),
-          listPortfolio(),
-          listTeam(),
-          listTestimonials(),
-          listPosts(false),
-          listCareers(false),
-          listSeoSettings(),
-        ]);
+      const [
+        company,
+        services,
+        portfolio,
+        team,
+        testimonials,
+        posts,
+        careers,
+        products,
+        pageHeroes,
+        seoSettings,
+      ] = await Promise.all([
+        getCompanyInfo(),
+        listServices(),
+        listPortfolio(),
+        listTeam(),
+        listTestimonials(),
+        listPosts(false),
+        listCareers(false),
+        listProducts(false),
+        listPageHeroes(),
+        listSeoSettings(),
+      ]);
 
       res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
       res.json({
@@ -227,6 +247,8 @@ export async function createApp(): Promise<{
         testimonials,
         posts,
         careers,
+        products,
+        pageHeroes,
         seoSettings,
       });
     } catch (error) {
@@ -269,6 +291,10 @@ export async function createApp(): Promise<{
       return;
     }
     res.json(item);
+  });
+
+  app.get('/api/products', async (_req, res) => {
+    res.json(await listProducts(false));
   });
 
   app.get('/api/team', async (_req, res) => {
@@ -477,6 +503,8 @@ export async function createApp(): Promise<{
       testimonials,
       posts,
       careers,
+      products,
+      pageHeroes,
       applications,
       inquiries,
       seoSettings,
@@ -488,6 +516,8 @@ export async function createApp(): Promise<{
       listTestimonials(),
       listPosts(true),
       listCareers(true),
+      listProducts(true),
+      listPageHeroes(),
       listApplications(),
       listInquiries(),
       listSeoSettings(),
@@ -501,6 +531,8 @@ export async function createApp(): Promise<{
       testimonials,
       posts,
       careers,
+      products,
+      pageHeroes,
       applications,
       inquiries,
       seoSettings,
@@ -676,6 +708,72 @@ export async function createApp(): Promise<{
       return;
     }
     res.json({ deleted: true });
+  });
+
+  // Protected Products CRUD
+  app.post('/api/admin/products', requireAdminAuth, async (req, res) => {
+    const parsed = productInputSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid product payload.', details: parsed.error.flatten() });
+      return;
+    }
+    try {
+      const slug = resolveSlug(parsed.data.slug, parsed.data.name);
+      const created = await createProduct({ ...parsed.data, slug });
+      res.status(201).json(created);
+    } catch (err) {
+      if ((err as Error).message === 'SLUG_CONFLICT') {
+        res.status(409).json({ error: 'A product with this slug already exists.' });
+        return;
+      }
+      res.status(500).json({ error: 'Failed to create product.' });
+    }
+  });
+
+  app.put('/api/admin/products/:id', requireAdminAuth, async (req, res) => {
+    const parsed = productInputSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid product payload.', details: parsed.error.flatten() });
+      return;
+    }
+    try {
+      const slug = resolveSlug(parsed.data.slug, parsed.data.name);
+      const updated = await updateProduct(req.params.id, { ...parsed.data, slug });
+      if (!updated) {
+        res.status(404).json({ error: 'Product not found.' });
+        return;
+      }
+      res.json(updated);
+    } catch (err) {
+      if ((err as Error).message === 'SLUG_CONFLICT') {
+        res.status(409).json({ error: 'A product with this slug already exists.' });
+        return;
+      }
+      res.status(500).json({ error: 'Failed to update product.' });
+    }
+  });
+
+  app.delete('/api/admin/products/:id', requireAdminAuth, async (req, res) => {
+    const ok = await deleteProduct(req.params.id);
+    if (!ok) {
+      res.status(404).json({ error: 'Product not found.' });
+      return;
+    }
+    res.json({ deleted: true });
+  });
+
+  // Protected Page Hero Configuration (home / about)
+  app.put('/api/admin/heroes/:pageKey', requireAdminAuth, async (req, res) => {
+    const parsed = pageHeroInputSchema.safeParse({
+      ...req.body,
+      pageKey: req.params.pageKey,
+    });
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid hero payload.', details: parsed.error.flatten() });
+      return;
+    }
+    const saved = await upsertPageHero(parsed.data);
+    res.json(saved);
   });
 
   // Protected Team CRUD

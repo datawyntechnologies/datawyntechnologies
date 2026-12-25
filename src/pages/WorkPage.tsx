@@ -92,6 +92,8 @@ function WorkMasonryCard({
 export function WorkPage() {
   const { data, loading } = useAgency();
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [filterEdges, setFilterEdges] = useState({ left: false, right: false });
+  const filterScrollRef = useRef<HTMLDivElement>(null);
 
   const gridRef = useRef<HTMLDivElement>(null);
   const mobileGridRef = useRef<HTMLDivElement>(null);
@@ -110,6 +112,41 @@ export function WorkPage() {
     if (selectedCategory === 'All') return data.portfolio;
     return data.portfolio.filter((p) => p.category === selectedCategory);
   }, [data, selectedCategory]);
+
+  const updateFilterEdges = () => {
+    const el = filterScrollRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setFilterEdges((prev) =>
+      prev.left === left && prev.right === right ? prev : { left, right }
+    );
+  };
+
+  // Keep the selected category visible inside the horizontal scroller
+  useEffect(() => {
+    const el = filterScrollRef.current;
+    if (!el) return;
+    const activeBtn = el.querySelector<HTMLElement>(`[data-category="${selectedCategory}"]`);
+    activeBtn?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+    const t = window.setTimeout(updateFilterEdges, 350);
+    return () => window.clearTimeout(t);
+  }, [selectedCategory, categories]);
+
+  useEffect(() => {
+    const el = filterScrollRef.current;
+    if (!el) return;
+    updateFilterEdges();
+    const onResize = () => updateFilterEdges();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [data]);
 
   // Distribute filtered projects across 2 staggered columns on mobile/tablet
   const mobileColumns = useMemo(() => {
@@ -273,21 +310,40 @@ export function WorkPage() {
             </h1>
           </div>
 
-          <div className="flex max-w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-xl border border-[#E5E5E5] bg-white p-1 w-fit">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`rounded-lg px-3.5 sm:px-4 py-2 min-h-[40px] text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-[#0A0A0A] text-white'
-                    : 'text-[#525252] hover:text-[#0A0A0A]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="relative w-full min-w-0 sm:w-fit">
+            <div
+              ref={filterScrollRef}
+              onScroll={updateFilterEdges}
+              className="no-scrollbar flex w-full items-center gap-1.5 overflow-x-auto overscroll-x-contain rounded-xl border border-[#E5E5E5] bg-white p-1 touch-pan-x [-webkit-overflow-scrolling:touch]"
+            >
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  data-category={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-4 sm:px-5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                    selectedCategory === cat
+                      ? 'bg-[#0A0A0A] text-white'
+                      : 'text-[#525252] hover:text-[#0A0A0A]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            {filterEdges.left && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-8 rounded-l-xl bg-gradient-to-r from-[#F7F7F5] to-transparent"
+              />
+            )}
+            {filterEdges.right && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-8 rounded-r-xl bg-gradient-to-l from-[#F7F7F5] to-transparent"
+              />
+            )}
           </div>
         </div>
       </section>

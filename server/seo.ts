@@ -92,6 +92,11 @@ export async function resolveRouteSeo(
       : canonical;
     noIndex = staticSetting.noIndex;
     keywords = staticSetting.keywords;
+  } else if (cleanPath === '/products') {
+    title = `Products | ${company.brandName}`;
+    description =
+      'Explore the software products, platforms, and tools engineered by Datawyn Technologies.';
+    keywords = ['Products', 'Software Products', company.brandName];
   } else if (cleanPath.startsWith('/services/')) {
     const slug = cleanPath.slice('/services/'.length);
     const service = await getServiceBySlug(slug);
@@ -263,7 +268,16 @@ export async function generateSitemapXml(baseUrl: string): Promise<string> {
   const noIndexRoutes = new Set(seoSettings.filter((s) => s.noIndex).map((s) => s.routeKey));
 
   const urls: { loc: string; lastmod: string; priority: string }[] = [];
-  const staticRoutes = ['/', '/services', '/work', '/about', '/blog', '/careers', '/contact'];
+  const staticRoutes = [
+    '/',
+    '/services',
+    '/work',
+    '/products',
+    '/about',
+    '/blog',
+    '/careers',
+    '/contact',
+  ];
   const today = new Date().toISOString().split('T')[0];
 
   for (const route of staticRoutes) {

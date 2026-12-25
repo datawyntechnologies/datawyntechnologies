@@ -678,7 +678,20 @@ export function AboutPage() {
     testimonials.length > 0 ? activeTestimonialIdx % testimonials.length : 0;
   const activeTestimonial = testimonials[safeTestimonialIdx];
 
-  const heroFloatingFrames = [
+  const heroConfig = data.pageHeroes?.find((h) => h.pageKey === 'about');
+  const heroHeading = heroConfig?.heading?.trim() || '';
+  const heroHighlight = heroConfig?.headingHighlight?.trim() || '';
+  const heroSuffix = heroConfig?.headingSuffix?.trim() || '';
+  const heroEyebrow = heroConfig?.eyebrow?.trim() || '';
+  const heroDescription =
+    heroConfig?.description?.trim() ||
+    `${company.brandName} create websites, software, and digital solutions that help businesses grow.`;
+  const heroPrimaryLabel = heroConfig?.primaryCtaLabel?.trim() || 'Start a Conversation';
+  const heroPrimaryLink = heroConfig?.primaryCtaLink?.trim() || '/contact';
+  const heroSecondaryLabel = heroConfig?.secondaryCtaLabel?.trim() || 'Meet the Team';
+  const heroSecondaryLink = heroConfig?.secondaryCtaLink?.trim() || '#leadership';
+
+  const heroFrameDefaults = [
     {
       pos: 'top-[10%] -left-14 w-24 h-28 sm:top-[12%] sm:-left-10 sm:w-32 sm:h-36 md:top-[13%] md:left-[2%] md:w-32 md:h-36 lg:top-[14%] lg:left-[5%] lg:w-40 lg:h-44',
       img: company.aboutImage || '/src/assets/images/about_studio_team_1795898970749.jpg',
@@ -700,6 +713,34 @@ export function AboutPage() {
       label: 'Commercial growth strategy',
     },
   ];
+  const heroConfiguredCards = (heroConfig?.floatingCards ?? []).filter(
+    (c) => c.image?.trim() || c.label?.trim()
+  );
+  const heroFloatingFrames = heroFrameDefaults.map((frame, idx) => {
+    const configured = heroConfiguredCards[idx];
+    return {
+      pos: frame.pos,
+      img:
+        configured?.image?.trim() ||
+        (idx === 0
+          ? heroConfig?.heroImage?.trim() || frame.img
+          : idx === 1
+            ? heroConfig?.secondaryImage?.trim() || frame.img
+            : frame.img),
+      label: configured?.label?.trim() || frame.label,
+    };
+  });
+
+  const isExternalCta = (link: string) => /^https?:\/\//i.test(link.trim());
+  const isAnchorCta = (link: string) => link.trim().startsWith('#');
+
+  function handleAnchorCta(link: string) {
+    const id = link.trim().slice(1);
+    const el = id ? document.getElementById(id) : null;
+    if (el) {
+      lenis.scrollTo(el, { offset: -80 });
+    }
+  }
 
   const studioFacts = [
     { value: company.foundedYear, label: `Founded in ${company.city}` },
@@ -768,35 +809,85 @@ export function AboutPage() {
 
             <div className="relative z-20 mx-auto w-full max-w-[290px] sm:max-w-md md:max-w-lg lg:max-w-3xl px-4 sm:px-6 text-center">
               <p className="about-hero-stagger text-[11px] sm:text-xs font-medium uppercase tracking-[0.16em] text-[#737373]">
-                Est. {company.foundedYear} · {company.city}
+                {heroEyebrow || `Est. ${company.foundedYear} · ${company.city}`}
               </p>
-              <h1 className="about-hero-stagger mt-3.5 sm:mt-6 font-display text-[clamp(2.35rem,9.5vw,6rem)] font-bold leading-[0.92] tracking-[-0.04em] text-[#0A0A0A] text-balance">
-                Ideas into{' '}
-                <span className="font-editorial font-normal italic text-[#525252]">
-                  digital
-                </span>
-                <br />
-                reality.
-              </h1>
+              {heroHeading || heroHighlight ? (
+                <h1 className="about-hero-stagger mt-3.5 sm:mt-6 font-display text-[clamp(2.35rem,9.5vw,6rem)] font-bold leading-[0.92] tracking-[-0.04em] text-[#0A0A0A] text-balance">
+                  {heroHeading}
+                  {heroHighlight && (
+                    <>
+                      {' '}
+                      <span className="font-editorial font-normal italic text-[#525252]">
+                        {heroHighlight}
+                      </span>
+                    </>
+                  )}
+                  {heroSuffix && (
+                    <>
+                      <br />
+                      {heroSuffix}
+                    </>
+                  )}
+                </h1>
+              ) : (
+                <h1 className="about-hero-stagger mt-3.5 sm:mt-6 font-display text-[clamp(2.35rem,9.5vw,6rem)] font-bold leading-[0.92] tracking-[-0.04em] text-[#0A0A0A] text-balance">
+                  Ideas into{' '}
+                  <span className="font-editorial font-normal italic text-[#525252]">
+                    digital
+                  </span>
+                  <br />
+                  reality.
+                </h1>
+              )}
 
               <p className="about-hero-stagger mx-auto mt-4 sm:mt-7 max-w-xs sm:max-w-xl text-xs sm:text-lg leading-relaxed text-[#404040]">
-                {company.brandName} create websites, software, and digital solutions that help businesses grow.
+                {heroDescription}
               </p>
               <div className="about-hero-stagger mt-6 sm:mt-9 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4">
-                <Link
-                  to="/contact"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#0A0A0A] px-5 sm:px-6 py-2.5 sm:py-3 text-[11px] sm:text-xs font-semibold tracking-[0.06em] uppercase text-white transition-colors hover:bg-[#262626] whitespace-nowrap"
-                >
-                  <span>Start a Conversation</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-                <button
-                  type="button"
-                  onClick={scrollToTeam}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#D4D4D4] bg-white/95 px-5 py-2.5 sm:py-3 text-[11px] sm:text-xs font-semibold tracking-[0.06em] uppercase text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] whitespace-nowrap cursor-pointer"
-                >
-                  <span>Meet the Team</span>
-                </button>
+                {isExternalCta(heroPrimaryLink) ? (
+                  <a
+                    href={heroPrimaryLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#0A0A0A] px-5 sm:px-6 py-2.5 sm:py-3 text-[11px] sm:text-xs font-semibold tracking-[0.06em] uppercase text-white transition-colors hover:bg-[#262626] whitespace-nowrap"
+                  >
+                    <span>{heroPrimaryLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </a>
+                ) : (
+                  <Link
+                    to={heroPrimaryLink}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#0A0A0A] px-5 sm:px-6 py-2.5 sm:py-3 text-[11px] sm:text-xs font-semibold tracking-[0.06em] uppercase text-white transition-colors hover:bg-[#262626] whitespace-nowrap"
+                  >
+                    <span>{heroPrimaryLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
+                {isAnchorCta(heroSecondaryLink) ? (
+                  <button
+                    type="button"
+                    onClick={() => handleAnchorCta(heroSecondaryLink)}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#D4D4D4] bg-white/95 px-5 py-2.5 sm:py-3 text-[11px] sm:text-xs font-semibold tracking-[0.06em] uppercase text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] whitespace-nowrap cursor-pointer"
+                  >
+                    <span>{heroSecondaryLabel}</span>
+                  </button>
+                ) : isExternalCta(heroSecondaryLink) ? (
+                  <a
+                    href={heroSecondaryLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#D4D4D4] bg-white/95 px-5 py-2.5 sm:py-3 text-[11px] sm:text-xs font-semibold tracking-[0.06em] uppercase text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] whitespace-nowrap"
+                  >
+                    <span>{heroSecondaryLabel}</span>
+                  </a>
+                ) : (
+                  <Link
+                    to={heroSecondaryLink}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#D4D4D4] bg-white/95 px-5 py-2.5 sm:py-3 text-[11px] sm:text-xs font-semibold tracking-[0.06em] uppercase text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] whitespace-nowrap"
+                  >
+                    <span>{heroSecondaryLabel}</span>
+                  </Link>
+                )}
               </div>
             </div>
           </div>

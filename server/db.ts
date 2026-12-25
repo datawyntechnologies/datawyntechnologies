@@ -8,8 +8,10 @@ import {
   InquiryModel,
   JobApplicationModel,
   JobOpeningModel,
+  PageHeroModel,
   PortfolioModel,
   PostModel,
+  ProductModel,
   SeoSettingModel,
   ServiceModel,
   TeamMemberModel,
@@ -20,8 +22,10 @@ import type {
   InquiryRecord,
   JobApplicationRecord,
   JobOpeningRecord,
+  PageHeroRecord,
   PortfolioRecord,
   PostRecord,
+  ProductRecord,
   SeoSettingRecord,
   ServiceRecord,
   TeamMemberRecord,
@@ -44,6 +48,8 @@ interface LocalStoreData {
   testimonials: TestimonialRecord[];
   posts: PostRecord[];
   careers: JobOpeningRecord[];
+  products: ProductRecord[];
+  pageHeroes: PageHeroRecord[];
   applications: JobApplicationRecord[];
   inquiries: InquiryRecord[];
   seoSettings: SeoSettingRecord[];
@@ -90,6 +96,8 @@ function buildInitialStore(): LocalStoreData {
     testimonials: [],
     posts: [],
     careers: [],
+    products: [],
+    pageHeroes: [],
     applications: [],
     inquiries: [],
     seoSettings: [],
@@ -123,6 +131,8 @@ function hasLocalStoreContent(store: LocalStoreData): boolean {
     store.testimonials,
     store.posts,
     store.careers,
+    store.products,
+    store.pageHeroes,
     store.seoSettings,
   ].some((items) => Array.isArray(items) && items.length > 0);
   return hasCompanyContent || hasCollectionContent;
@@ -159,6 +169,8 @@ function readLocalStore(): LocalStoreData {
   parsed.testimonials ??= [];
   parsed.posts ??= [];
   parsed.careers ??= [];
+  parsed.products ??= [];
+  parsed.pageHeroes ??= [];
   parsed.applications ??= [];
   parsed.inquiries ??= [];
   parsed.seoSettings ??= [];
@@ -814,6 +826,133 @@ export async function deleteSeoSetting(id: string): Promise<boolean> {
   store.seoSettings = store.seoSettings.filter((s) => s.id !== id);
   writeLocalStore(store);
   return store.seoSettings.length < before;
+}
+
+// Products
+export async function listProducts(includeUnpublished = false): Promise<ProductRecord[]> {
+  if (mongoConnected) {
+    const filter = includeUnpublished ? {} : { isPublished: true };
+    const docs = await ProductModel.find(filter).sort({ displayOrder: 1, name: 1 });
+    return docs.map((d) => toPlain<ProductRecord>(d));
+  }
+  const products = readLocalStore().products;
+  const filtered = includeUnpublished ? products : products.filter((p) => p.isPublished);
+  return [...filtered].sort(
+    (a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name)
+  );
+}
+
+export async function createProduct(
+  input: Omit<ProductRecord, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<ProductRecord> {
+  if (mongoConnected) {
+    const existing = await ProductModel.findOne({ slug: input.slug });
+    if (existing) throw new Error('SLUG_CONFLICT');
+    const created = await ProductModel.create(input);
+    return toPlain<ProductRecord>(created);
+  }
+  const store = readLocalStore();
+  if (store.products.some((p) => p.slug === input.slug)) throw new Error('SLUG_CONFLICT');
+  const now = new Date().toISOString();
+  const item: ProductRecord = {
+    ...input,
+    id: `prod-${crypto.randomUUID().slice(0, 8)}`,
+    createdAt: now,
+    updatedAt: now,
+  };
+  store.products.push(item);
+  writeLocalStore(store);
+  return item;
+}
+
+export async function updateProduct(
+  id: string,
+  input: Omit<ProductRecord, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<ProductRecord | null> {
+  if (mongoConnected) {
+    const conflict = await ProductModel.findOne({ slug: input.slug, _id: { $ne: id } });
+    if (conflict) throw new Error('SLUG_CONFLICT');
+    const updated = await ProductModel.findByIdAndUpdate(
+      id,
+      { ...input, updatedAt: new Date() },
+      { new: true }
+    );
+    return updated ? toPlain<ProductRecord>(updated) : null;
+  }
+  const store = readLocalStore();
+  const idx = store.products.findIndex((p) => p.id === id);
+  if (idx === -1) return null;
+  if (store.products.some((p) => p.slug === input.slug && p.id !== id)) {
+    throw new Error('SLUG_CONFLICT');
+  }
+  const updated: ProductRecord = {
+    ...input,
+    id,
+    createdAt: store.products[idx].createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  store.products[idx] = updated;
+  writeLocalStore(store);
+  return updated;
+}
+
+export async function deleteProduct(id: string): Promise<boolean> {
+  if (mongoConnected) {
+    const res = await ProductModel.findByIdAndDelete(id);
+    return Boolean(res);
+  }
+  const store = readLocalStore();
+  const before = store.products.length;
+  store.products = store.products.filter((p) => p.id !== id);
+  writeLocalStore(store);
+  return store.products.length < before;
+}
+
+// Page Hero Configurations (home / about)
+export async function listPageHeroes(): Promise<PageHeroRecord[]> {
+  if (mongoConnected) {
+    const docs = await PageHeroModel.find().sort({ pageKey: 1 });
+    return docs.map((d) => toPlain<PageHeroRecord>(d));
+  }
+  return [...readLocalStore().pageHeroes];
+}
+
+export async function getPageHero(
+  pageKey: PageHeroRecord['pageKey']
+): Promise<PageHeroRecord | null> {
+  if (mongoConnected) {
+    const doc = await PageHeroModel.findOne({ pageKey });
+    return doc ? toPlain<PageHeroRecord>(doc) : null;
+  }
+  return readLocalStore().pageHeroes.find((h) => h.pageKey === pageKey) ?? null;
+}
+
+export async function upsertPageHero(
+  input: Omit<PageHeroRecord, 'id'>
+): Promise<PageHeroRecord> {
+  if (mongoConnected) {
+    const updated = await PageHeroModel.findOneAndUpdate(
+      { pageKey: input.pageKey },
+      input,
+      { new: true, upsert: true }
+    );
+    return toPlain<PageHeroRecord>(updated);
+  }
+  const store = readLocalStore();
+  const idx = store.pageHeroes.findIndex((h) => h.pageKey === input.pageKey);
+  if (idx >= 0) {
+    const updated: PageHeroRecord = { ...input, id: store.pageHeroes[idx].id };
+    store.pageHeroes[idx] = updated;
+    writeLocalStore(store);
+    return updated;
+  }
+  const created: PageHeroRecord = {
+    ...input,
+    id: `hero-${crypto.randomUUID().slice(0, 8)}`,
+  };
+  store.pageHeroes.push(created);
+  writeLocalStore(store);
+  return created;
 }
 
 // Admin Credential Storage (first-run claim fallback when env passcode is unset)

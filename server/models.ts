@@ -284,6 +284,61 @@ const SeoSettingSchema = new Schema(
 );
 applyJsonTransform(SeoSettingSchema);
 
+const ProductSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    slug: { type: String, required: true, unique: true, trim: true, lowercase: true },
+    shortDescription: { type: String, required: true },
+    description: { type: String, default: '' },
+    image: { type: String, default: '' },
+    category: { type: String, required: true, trim: true },
+    technologies: { type: [String], default: [] },
+    landingPageUrl: { type: String, required: true, trim: true },
+    isPublished: { type: Boolean, default: false },
+    isFeatured: { type: Boolean, default: false },
+    displayOrder: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+applyJsonTransform(ProductSchema);
+
+const PageHeroSchema = new Schema(
+  {
+    pageKey: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      enum: ['home', 'about'],
+    },
+    eyebrow: { type: String, default: '' },
+    heading: { type: String, default: '' },
+    headingHighlight: { type: String, default: '' },
+    headingSuffix: { type: String, default: '' },
+    description: { type: String, default: '' },
+    primaryCtaLabel: { type: String, default: '' },
+    primaryCtaLink: { type: String, default: '' },
+    secondaryCtaLabel: { type: String, default: '' },
+    secondaryCtaLink: { type: String, default: '' },
+    heroImage: { type: String, default: '' },
+    secondaryImage: { type: String, default: '' },
+    floatingCards: {
+      type: [
+        new Schema(
+          {
+            image: { type: String, default: '' },
+            label: { type: String, default: '' },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
+  },
+  { timestamps: true }
+);
+applyJsonTransform(PageHeroSchema);
+
 const AdminCredentialSchema = new Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
@@ -316,6 +371,10 @@ export const CompanyInfoModel =
   mongoose.models.CompanyInfo || mongoose.model('CompanyInfo', CompanyInfoSchema);
 export const SeoSettingModel =
   mongoose.models.SeoSetting || mongoose.model('SeoSetting', SeoSettingSchema);
+export const ProductModel =
+  mongoose.models.Product || mongoose.model('Product', ProductSchema);
+export const PageHeroModel =
+  mongoose.models.PageHero || mongoose.model('PageHero', PageHeroSchema);
 export const AdminCredentialModel =
   mongoose.models.AdminCredential ||
   mongoose.model('AdminCredential', AdminCredentialSchema);

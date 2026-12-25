@@ -22,6 +22,9 @@ const WorkPage = lazy(() =>
 const WorkDetailPage = lazy(() =>
   import('./pages/WorkDetailPage').then((m) => ({ default: m.WorkDetailPage }))
 );
+const ProductsPage = lazy(() =>
+  import('./pages/ProductsPage').then((m) => ({ default: m.ProductsPage }))
+);
 const AboutPage = lazy(() =>
   import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
@@ -75,6 +78,7 @@ export default function App() {
                 <Route path="/services/:slug" element={<ServiceDetailPage />} />
                 <Route path="/work" element={<WorkPage />} />
                 <Route path="/work/:slug" element={<WorkDetailPage />} />
+                <Route path="/products" element={<ProductsPage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:slug" element={<BlogDetailPage />} />

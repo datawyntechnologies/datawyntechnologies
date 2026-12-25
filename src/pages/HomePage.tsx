@@ -90,23 +90,7 @@ const SERVICE_CARD_THEMES = [
   'bg-[#262626] text-white border-[#404040]',
 ];
 
-// const WORK_CARD_ANGLES = [
-//   '-rotate-[2.5deg] -translate-y-1.5 md:-translate-y-2',
-//   'rotate-[2deg] translate-y-3 md:translate-y-5',
-//   '-rotate-[2.2deg] -translate-y-2.5 md:-translate-y-4',
-//   'rotate-[2.4deg] translate-y-2.5 md:translate-y-4',
-//   '-rotate-[2deg] -translate-y-2 md:-translate-y-3',
-//   'rotate-[2deg] translate-y-2 md:translate-y-3',
-// ];
 
-const WORK_CARD_ANGLES = [
-  '',
-  '',
-  '',
-  '',
-  '',
-  '',
-];
 
 const CLIENT_CARD_TILTS = [
   '-rotate-[1.8deg]',
@@ -496,7 +480,18 @@ export function HomePage() {
     Boolean(company.headline?.trim()) &&
     company.headline.trim() !== DEFAULT_HERO_HEADLINE;
 
-  const heroFloatingCards = [
+  const heroConfig = data.pageHeroes?.find((h) => h.pageKey === 'home');
+  const heroHeading = heroConfig?.heading?.trim() || '';
+  const heroHighlight = heroConfig?.headingHighlight?.trim() || '';
+  const heroSuffix = heroConfig?.headingSuffix?.trim() || '';
+  const heroEyebrow = heroConfig?.eyebrow?.trim() || '';
+  const heroDescription = heroConfig?.description?.trim() || company.tagline;
+  const heroPrimaryLabel = heroConfig?.primaryCtaLabel?.trim() || 'Start a Project';
+  const heroPrimaryLink = heroConfig?.primaryCtaLink?.trim() || '/contact';
+  const heroSecondaryLabel = heroConfig?.secondaryCtaLabel?.trim() || 'Selected Work';
+  const heroSecondaryLink = heroConfig?.secondaryCtaLink?.trim() || '/work';
+
+  const heroCardDefaults = [
     {
       pos: 'top-[14%] -left-10 w-28 h-32 sm:w-36 sm:h-40 md:top-[14%] md:left-[4%] md:w-40 md:h-44',
       img: company.heroImage || '/src/assets/images/work_construction_portal_1795898970016.jpg',
@@ -523,6 +518,25 @@ export function HomePage() {
       label: 'Engineering',
     },
   ];
+  const heroConfiguredCards = (heroConfig?.floatingCards ?? []).filter(
+    (c) => c.image?.trim() || c.label?.trim()
+  );
+  const heroFloatingCards = heroCardDefaults.map((card, idx) => {
+    const configured = heroConfiguredCards[idx];
+    return {
+      pos: card.pos,
+      img:
+        configured?.image?.trim() ||
+        (idx === 0
+          ? heroConfig?.heroImage?.trim() || card.img
+          : idx === 1
+            ? heroConfig?.secondaryImage?.trim() || card.img
+            : card.img),
+      label: configured?.label?.trim() || card.label,
+    };
+  });
+
+  const isExternalCta = (link: string) => /^https?:\/\//i.test(link.trim());
 
   return (
     <div ref={rootRef} className="relative bg-[#F7F7F5]">
@@ -585,12 +599,42 @@ export function HomePage() {
 
             {/* Giant Tightly-Stacked Editorial Headline */}
             <div className="relative z-20 mx-auto max-w-3xl text-center">
-              {hasCustomHeadline ? (
-                <h1 className="hero-stagger font-display text-[clamp(2.5rem,7.5vw,5.4rem)] font-bold leading-[0.94] tracking-[-0.04em] text-[#0A0A0A] text-balance">
+              {heroEyebrow && (
+                <p className="hero-stagger text-[11px] sm:text-xs font-medium uppercase tracking-[0.16em] text-[#737373]">
+                  {heroEyebrow}
+                </p>
+              )}
+              {heroHeading || heroHighlight ? (
+                <h1 className={`hero-stagger ${heroEyebrow ? 'mt-3 ' : ''}font-display text-[clamp(2.5rem,7.5vw,5.4rem)] font-bold leading-[0.94] tracking-[-0.04em] text-[#0A0A0A] text-balance`}>
+                  {heroHeading}
+                  {heroHighlight &&
+                    (heroSuffix ? (
+                      <>
+                        {' '}
+                        <span className="font-editorial font-normal italic text-[#525252]">
+                          {heroHighlight}
+                        </span>
+                        <br />
+                        {heroSuffix}
+                      </>
+                    ) : (
+                      <span className="block font-editorial font-normal italic text-[#525252]">
+                        {heroHighlight}
+                      </span>
+                    ))}
+                  {!heroHighlight && heroSuffix && (
+                    <>
+                      <br />
+                      {heroSuffix}
+                    </>
+                  )}
+                </h1>
+              ) : hasCustomHeadline ? (
+                <h1 className={`hero-stagger ${heroEyebrow ? 'mt-3 ' : ''}font-display text-[clamp(2.5rem,7.5vw,5.4rem)] font-bold leading-[0.94] tracking-[-0.04em] text-[#0A0A0A] text-balance`}>
                   {company.headline}
                 </h1>
               ) : (
-                <h1 className="hero-stagger font-display text-[clamp(3rem,12.5vw,7.4rem)] font-bold leading-[1.05] tracking-[-0.045em] text-[#0A0A0A] text-balance">
+                <h1 className={`hero-stagger ${heroEyebrow ? 'mt-3 ' : ''}font-display text-[clamp(3rem,12.5vw,7.4rem)] font-bold leading-[1.05] tracking-[-0.045em] text-[#0A0A0A] text-balance`}>
                   Build Digital.
                   <span className="block font-editorial font-normal italic text-[#525252]">
                     Grow Business.
@@ -598,22 +642,45 @@ export function HomePage() {
                 </h1>
               )}
               <p className="hero-stagger mt-4 sm:mt-7 font-editorial text-base sm:text-xl tracking-tight text-[#262626] px-2">
-                {company.tagline}
+                {heroDescription}
               </p>
               <div className="hero-stagger mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                <Link
-                  to="/contact"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-lg bg-[#0A0A0A] px-5 sm:px-6 py-3 text-xs font-semibold tracking-[0.06em] uppercase text-white transition-colors hover:bg-[#262626] whitespace-nowrap"
-                >
-                  <span>Start a Project</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-                <Link
-                  to="/work"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#D4D4D4] bg-white/90 px-5 py-3 text-xs font-semibold tracking-[0.06em] uppercase text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] whitespace-nowrap"
-                >
-                  <span>Selected Work</span>
-                </Link>
+                {isExternalCta(heroPrimaryLink) ? (
+                  <a
+                    href={heroPrimaryLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-lg bg-[#0A0A0A] px-5 sm:px-6 py-3 text-xs font-semibold tracking-[0.06em] uppercase text-white transition-colors hover:bg-[#262626] whitespace-nowrap"
+                  >
+                    <span>{heroPrimaryLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </a>
+                ) : (
+                  <Link
+                    to={heroPrimaryLink}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-lg bg-[#0A0A0A] px-5 sm:px-6 py-3 text-xs font-semibold tracking-[0.06em] uppercase text-white transition-colors hover:bg-[#262626] whitespace-nowrap"
+                  >
+                    <span>{heroPrimaryLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
+                {isExternalCta(heroSecondaryLink) ? (
+                  <a
+                    href={heroSecondaryLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#D4D4D4] bg-white/90 px-5 py-3 text-xs font-semibold tracking-[0.06em] uppercase text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] whitespace-nowrap"
+                  >
+                    <span>{heroSecondaryLabel}</span>
+                  </a>
+                ) : (
+                  <Link
+                    to={heroSecondaryLink}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#D4D4D4] bg-white/90 px-5 py-3 text-xs font-semibold tracking-[0.06em] uppercase text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] whitespace-nowrap"
+                  >
+                    <span>{heroSecondaryLabel}</span>
+                  </Link>
+                )}
               </div>
             </div>
           </div>
@@ -711,8 +778,7 @@ export function HomePage() {
               <Link
                 key={project.id}
                 to={`/work/${project.slug}`}
-                className={`group relative block h-[320px] w-[76vw] max-w-[300px] shrink-0 overflow-hidden rounded-2xl bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] hover:z-20 sm:h-[360px] sm:w-[320px] sm:max-w-none md:h-[340px] md:w-[330px] lg:h-[400px] lg:w-[390px] xl:h-[430px] xl:w-[415px] ${WORK_CARD_ANGLES[idx % WORK_CARD_ANGLES.length]
-                  }`}
+                className="group relative block h-[320px] w-[76vw] max-w-[300px] shrink-0 overflow-hidden rounded-2xl bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] hover:z-20 sm:h-[360px] sm:w-[320px] sm:max-w-none md:h-[340px] md:w-[330px] lg:h-[400px] lg:w-[390px] xl:h-[430px] xl:w-[415px]"
               >
                 {/* <img
                   src={project.coverImage}
@@ -728,7 +794,7 @@ export function HomePage() {
                   decoding="async"
                   className="h-full w-full object-cover contrast-110 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/18 to-black/0" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35" />
 
                 <div className="absolute left-4 sm:left-5 top-4 sm:top-5 flex flex-wrap gap-1.5">
                   <span className="rounded bg-white px-2.5 py-1 text-[10px] font-semibold tracking-[0.08em] uppercase text-[#0A0A0A]">

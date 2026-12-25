@@ -204,6 +204,47 @@ export interface SeoSettingRecord {
   keywords: string[];
 }
 
+export interface ProductRecord {
+  id: string;
+  name: string;
+  slug: string;
+  shortDescription: string;
+  description: string;
+  image: string;
+  category: string;
+  technologies: string[];
+  landingPageUrl: string;
+  isPublished: boolean;
+  isFeatured: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HeroFloatingCard {
+  image: string;
+  label: string;
+}
+
+export type PageHeroKey = 'home' | 'about';
+
+export interface PageHeroRecord {
+  id: string;
+  pageKey: PageHeroKey;
+  eyebrow: string;
+  heading: string;
+  headingHighlight: string;
+  headingSuffix: string;
+  description: string;
+  primaryCtaLabel: string;
+  primaryCtaLink: string;
+  secondaryCtaLabel: string;
+  secondaryCtaLink: string;
+  heroImage: string;
+  secondaryImage: string;
+  floatingCards: HeroFloatingCard[];
+}
+
 export interface AdminAuthStatus {
   configuredViaEnv: boolean;
   initialized: boolean;
@@ -219,5 +260,7 @@ export interface PublicBootstrapPayload {
   testimonials: TestimonialRecord[];
   posts: PostRecord[];
   careers: JobOpeningRecord[];
+  products: ProductRecord[];
+  pageHeroes: PageHeroRecord[];
   seoSettings: SeoSettingRecord[];
 }

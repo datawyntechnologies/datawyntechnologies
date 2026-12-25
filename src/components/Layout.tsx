@@ -31,6 +31,11 @@ const PRIMARY_MENU_ITEMS = [
     preview: '/src/assets/images/work_ecommerce_platform_1795898969557.jpg',
   },
   {
+    label: 'Products',
+    to: '/products',
+    preview: '/src/assets/images/work_crm_analytics_1795898970545.jpg',
+  },
+  {
     label: 'About',
     to: '/about',
     preview: '/src/assets/images/about_studio_team_1795898970749.jpg',
@@ -475,6 +480,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
                         className="inline-flex min-h-[32px] items-center text-sm text-[#A3A3A3] transition-colors hover:text-white"
                       >
                         Projects
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/products"
+                        className="inline-flex min-h-[32px] items-center text-sm text-[#A3A3A3] transition-colors hover:text-white"
+                      >
+                        Products
                       </Link>
                     </li>
                     {(data?.services ?? []).slice(0, 2).map((svc) => (

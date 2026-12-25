@@ -238,6 +238,51 @@ export const seoSettingInputSchema = z.object({
   keywords: z.array(z.string().trim().max(60)).max(20).default([]),
 });
 
+export const productInputSchema = z.object({
+  name: z.string().trim().min(2).max(140),
+  slug: z.string().trim().max(160).optional().default(''),
+  shortDescription: z.string().trim().min(10).max(400),
+  description: z.string().trim().max(5000).default(''),
+  image: safeUrlSchema.default(''),
+  category: z.string().trim().min(2).max(80),
+  technologies: z.array(z.string().trim().min(1).max(60)).max(20).default([]),
+  landingPageUrl: z
+    .string()
+    .trim()
+    .min(1)
+    .max(500)
+    .refine((val) => isSafeUrl(val), {
+      message: 'URL must start with /, http://, or https://',
+    }),
+  isPublished: z.boolean().default(false),
+  isFeatured: z.boolean().default(false),
+  displayOrder: z.number().int().min(0).max(9999).default(0),
+});
+
+export const pageHeroInputSchema = z.object({
+  pageKey: z.enum(['home', 'about']),
+  eyebrow: z.string().trim().max(120).default(''),
+  heading: z.string().trim().max(240).default(''),
+  headingHighlight: z.string().trim().max(160).default(''),
+  headingSuffix: z.string().trim().max(160).default(''),
+  description: z.string().trim().max(800).default(''),
+  primaryCtaLabel: z.string().trim().max(60).default(''),
+  primaryCtaLink: safeUrlSchema.default(''),
+  secondaryCtaLabel: z.string().trim().max(60).default(''),
+  secondaryCtaLink: safeUrlSchema.default(''),
+  heroImage: safeUrlSchema.default(''),
+  secondaryImage: safeUrlSchema.default(''),
+  floatingCards: z
+    .array(
+      z.object({
+        image: safeUrlSchema.default(''),
+        label: z.string().trim().max(80).default(''),
+      })
+    )
+    .max(6)
+    .default([]),
+});
+
 export const adminLoginSchema = z.object({
   email: z.string().trim().email().max(160),
   password: z.string().min(6).max(200),

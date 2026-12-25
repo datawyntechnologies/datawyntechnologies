@@ -38,15 +38,6 @@ const INDUSTRY_CATEGORIES = [
   },
 ];
 
-const WORK_CARD_ANGLES = [
-  'md:-rotate-[2.5deg] md:-translate-y-2',
-  'md:rotate-[2deg] md:translate-y-5',
-  'md:-rotate-[2.2deg] md:-translate-y-4',
-  'md:rotate-[2.4deg] md:translate-y-4',
-  'md:-rotate-[2deg] md:-translate-y-3',
-  'md:rotate-[2deg] md:translate-y-3',
-];
-
 const CHAPTER_SURFACES = [
   'bg-[#F7F7F5]',
   'bg-white',
@@ -504,9 +495,7 @@ export function ServicesPage() {
               <Link
                 key={project.id}
                 to={`/work/${project.slug}`}
-                className={`group relative block h-[370px] w-[82vw] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-white/15 bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] hover:z-20 md:h-[340px] md:w-[330px] md:max-w-none lg:h-[400px] lg:w-[390px] xl:h-[430px] xl:w-[415px] ${
-                  WORK_CARD_ANGLES[idx % WORK_CARD_ANGLES.length]
-                }`}
+                className="group relative block h-[370px] w-[82vw] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-white/15 bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] hover:z-20 md:h-[340px] md:w-[330px] md:max-w-none lg:h-[400px] lg:w-[390px] xl:h-[430px] xl:w-[415px]"
               >
                 <OptimizedImage
                   src={project.coverImage}

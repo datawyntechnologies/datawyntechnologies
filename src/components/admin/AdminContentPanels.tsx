@@ -6,6 +6,8 @@ import type {
   InquiryRecord,
   JobApplicationRecord,
   JobOpeningRecord,
+  PageHeroKey,
+  PageHeroRecord,
   PostRecord,
   SeoFields,
   SeoSettingRecord,
@@ -1416,6 +1418,277 @@ export function SeoAdminPanel({
           </>
         )}
       </AdminEditorDrawer>
+    </div>
+  );
+}
+
+// ---------------- PAGE HEROES PANEL ----------------
+const HERO_PAGE_TABS: { key: PageHeroKey; label: string; description: string }[] = [
+  {
+    key: 'home',
+    label: 'Home Hero',
+    description: 'Sticky hero on the homepage — headline, CTAs, floating imagery.',
+  },
+  {
+    key: 'about',
+    label: 'About Hero',
+    description: 'Sticky hero on the About page — headline, CTAs, floating studio frames.',
+  },
+];
+
+const EMPTY_HERO_FORM: Omit<PageHeroRecord, 'id'> = {
+  pageKey: 'home',
+  eyebrow: '',
+  heading: '',
+  headingHighlight: '',
+  headingSuffix: '',
+  description: '',
+  primaryCtaLabel: '',
+  primaryCtaLink: '',
+  secondaryCtaLabel: '',
+  secondaryCtaLink: '',
+  heroImage: '',
+  secondaryImage: '',
+  floatingCards: [],
+};
+
+export function PageHeroesAdminPanel({
+  heroes,
+  authFetch,
+  onSaved,
+  notify,
+}: CommonPanelProps & { heroes: PageHeroRecord[] }) {
+  const [activePage, setActivePage] = useState<PageHeroKey>('home');
+  const [form, setForm] = useState<Omit<PageHeroRecord, 'id'>>(EMPTY_HERO_FORM);
+  const [cardsText, setCardsText] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const existing = heroes.find((h) => h.pageKey === activePage);
+    const next: Omit<PageHeroRecord, 'id'> = existing
+      ? { ...EMPTY_HERO_FORM, ...existing }
+      : { ...EMPTY_HERO_FORM, pageKey: activePage };
+    setForm(next);
+    setCardsText(
+      (next.floatingCards || []).map((c) => `${c.label} | ${c.image}`).join('\n')
+    );
+  }, [heroes, activePage]);
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const floatingCards = cardsText
+        .split('\n')
+        .map((line) => {
+          const [label, ...rest] = line.split('|').map((s) => s.trim());
+          const image = rest.join('|').trim();
+          return label || image ? { label, image } : null;
+        })
+        .filter((x): x is { label: string; image: string } => Boolean(x))
+        .slice(0, 6);
+
+      const res = await authFetch(`/api/admin/heroes/${activePage}`, {
+        method: 'PUT',
+        body: JSON.stringify({ ...form, pageKey: activePage, floatingCards }),
+      });
+      if (!res.ok) throw new Error('Unable to save hero configuration.');
+      notify(`${activePage === 'home' ? 'Home' : 'About'} hero updated.`);
+      await onSaved();
+    } catch (err) {
+      notify((err as Error).message, true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <AdminPanelHeader
+        title="Page Heroes"
+        description="Control the sticky hero sections on the Home and About pages. Leave fields empty to use built-in fallback copy and imagery."
+      />
+
+      <div className="inline-flex items-center rounded-xl border border-[#E6E6E2] bg-white p-1">
+        {HERO_PAGE_TABS.map((tab) => {
+          const active = activePage === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActivePage(tab.key)}
+              className={`rounded-lg px-5 py-2 min-h-[40px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                active ? 'bg-[#0A0A0A] text-white' : 'text-[#525252] hover:text-[#0A0A0A]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="-mt-3 text-xs text-[#737373]">
+        {HERO_PAGE_TABS.find((t) => t.key === activePage)?.description}
+      </p>
+
+      <form onSubmit={handleSave} className="space-y-6">
+        <div className="rounded-xl border border-[#E6E6E2] bg-white p-5 sm:p-7 space-y-5">
+          <div>
+            <label className="block text-xs font-medium text-[#262626]">Eyebrow / Kicker</label>
+            <input
+              type="text"
+              value={form.eyebrow}
+              onChange={(e) => setForm({ ...form, eyebrow: e.target.value })}
+              placeholder="e.g. Est. 2019 · San Francisco (leave empty for default)"
+              className={inputClass}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="block text-xs font-medium text-[#262626]">Heading</label>
+              <input
+                type="text"
+                value={form.heading}
+                onChange={(e) => setForm({ ...form, heading: e.target.value })}
+                placeholder="Main headline text"
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#262626]">
+                Highlighted Text
+              </label>
+              <input
+                type="text"
+                value={form.headingHighlight}
+                onChange={(e) => setForm({ ...form, headingHighlight: e.target.value })}
+                placeholder="Italic accent segment"
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#262626]">Heading Suffix</label>
+              <input
+                type="text"
+                value={form.headingSuffix}
+                onChange={(e) => setForm({ ...form, headingSuffix: e.target.value })}
+                placeholder="Optional trailing line"
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#262626]">
+              Description / Subtitle
+            </label>
+            <textarea
+              rows={2}
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              className={textareaClass}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-3 rounded-xl border border-[#EFEFEA] p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#737373]">
+                Primary CTA
+              </p>
+              <div>
+                <label className="block text-xs font-medium text-[#262626]">Button Label</label>
+                <input
+                  type="text"
+                  value={form.primaryCtaLabel}
+                  onChange={(e) => setForm({ ...form, primaryCtaLabel: e.target.value })}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#262626]">Link</label>
+                <input
+                  type="text"
+                  value={form.primaryCtaLink}
+                  onChange={(e) => setForm({ ...form, primaryCtaLink: e.target.value })}
+                  placeholder="/contact or https://..."
+                  className={monoInputClass}
+                />
+              </div>
+            </div>
+            <div className="space-y-3 rounded-xl border border-[#EFEFEA] p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#737373]">
+                Secondary CTA
+              </p>
+              <div>
+                <label className="block text-xs font-medium text-[#262626]">Button Label</label>
+                <input
+                  type="text"
+                  value={form.secondaryCtaLabel}
+                  onChange={(e) => setForm({ ...form, secondaryCtaLabel: e.target.value })}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#262626]">Link</label>
+                <input
+                  type="text"
+                  value={form.secondaryCtaLink}
+                  onChange={(e) => setForm({ ...form, secondaryCtaLink: e.target.value })}
+                  placeholder="/work, #leadership, or https://..."
+                  className={monoInputClass}
+                />
+                <p className="mt-1 text-[11px] text-[#737373]">
+                  Use <code className="font-mono">#leadership</code> to scroll to the team section.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-[#E6E6E2] bg-white p-5 sm:p-7 space-y-5">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <ImageInputField
+              label="Hero Image (first floating frame)"
+              value={form.heroImage}
+              onChange={(heroImage) => setForm({ ...form, heroImage })}
+              previewClassName="h-14 w-20 rounded-lg"
+            />
+            <ImageInputField
+              label="Secondary Image (second floating frame)"
+              value={form.secondaryImage}
+              onChange={(secondaryImage) => setForm({ ...form, secondaryImage })}
+              previewClassName="h-14 w-20 rounded-lg"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#262626]">
+              Floating Frame Overrides (one per line: Label | Image URL)
+            </label>
+            <textarea
+              rows={4}
+              value={cardsText}
+              onChange={(e) => setCardsText(e.target.value)}
+              placeholder={'Studio Session | /uploads/image.webp\nCRM Systems | https://...'}
+              className={monoTextareaClass}
+            />
+            <p className="mt-1 text-[11px] text-[#737373]">
+              Up to 6 frames. Leave empty to keep the default imagery. Positions are fixed by the
+              page layout; entries map to frames in order.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={saving}
+            className="min-h-[42px] rounded-lg bg-[#0A0A0A] px-6 py-2.5 text-xs font-semibold text-white transition-all hover:bg-[#262626] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+          >
+            {saving ? 'Saving...' : `Save ${activePage === 'home' ? 'Home' : 'About'} Hero`}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

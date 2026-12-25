@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowUpRight, Pencil } from 'lucide-react';
 import type {
   PortfolioRecord,
+  ProductRecord,
   SeoFields,
   ServiceRecord,
   TeamMemberRecord,
@@ -1334,6 +1335,350 @@ export function TestimonialsAdminPanel({
                   onChange={(e) => setEditing({ ...editing, order: Number(e.target.value) })}
                   className="h-9 w-20 rounded-lg border border-[#D4D4D0] px-2 font-mono text-xs tabular-nums"
                 />
+              </div>
+            </div>
+          </>
+        )}
+      </AdminEditorDrawer>
+    </div>
+  );
+}
+
+// ---------------- PRODUCTS PANEL ----------------
+export function ProductsAdminPanel({
+  items,
+  authFetch,
+  onSaved,
+  notify,
+}: CommonPanelProps & { items: ProductRecord[] }) {
+  const [editing, setEditing] = useState<
+    (Omit<ProductRecord, 'id' | 'createdAt' | 'updatedAt'> & {
+      id?: string;
+      createdAt?: string;
+      updatedAt?: string;
+    }) | null
+  >(null);
+  const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<'all' | 'published' | 'draft' | 'featured'>('all');
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((item) => {
+      if (filter === 'published' && !item.isPublished) return false;
+      if (filter === 'draft' && item.isPublished) return false;
+      if (filter === 'featured' && !item.isFeatured) return false;
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.slug.toLowerCase().includes(q)
+      );
+    });
+  }, [items, search, filter]);
+
+  function startNew() {
+    setEditing({
+      name: '',
+      slug: '',
+      shortDescription: '',
+      description: '',
+      image: '',
+      category: 'Software',
+      technologies: [],
+      landingPageUrl: '',
+      isPublished: false,
+      isFeatured: false,
+      displayOrder: items.length + 1,
+    });
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    setSaving(true);
+    try {
+      const url = editing.id ? `/api/admin/products/${editing.id}` : '/api/admin/products';
+      const method = editing.id ? 'PUT' : 'POST';
+      const { id: _id, createdAt: _c, updatedAt: _u, ...payload } = editing;
+      const res = await authFetch(url, { method, body: JSON.stringify(payload) });
+      const body = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(body.error || 'Failed to save product.');
+      notify(editing.id ? 'Product updated.' : 'Product created.');
+      setEditing(null);
+      await onSaved();
+    } catch (err) {
+      notify((err as Error).message, true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete(id: string) {
+    const res = await authFetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      notify('Product deleted.');
+      await onSaved();
+    } else {
+      notify('Unable to delete product.', true);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <AdminPanelHeader
+        title="Products"
+        description="Manage the product showcase on /products — thumbnails, categories, tech tags, landing URLs, and publish state."
+        actionLabel="Add Product"
+        onAction={startNew}
+      />
+
+      <AdminFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search products by name, category, or slug..."
+        filters={[
+          { value: 'all', label: 'All Products' },
+          { value: 'published', label: 'Published' },
+          { value: 'draft', label: 'Unpublished' },
+          { value: 'featured', label: 'Featured' },
+        ]}
+        activeFilter={filter}
+        onFilterChange={setFilter}
+        countLabel={`${filtered.length} of ${items.length}`}
+      />
+
+      <div className="overflow-hidden rounded-xl border border-[#E6E6E2] bg-white divide-y divide-[#EFEFEA]">
+        {filtered.length === 0 ? (
+          <div className="p-10 text-center">
+            <p className="text-sm font-medium text-[#0A0A0A]">No products matched</p>
+            <p className="mt-1 text-xs text-[#737373]">
+              Adjust your filter or create a new product listing.
+            </p>
+          </div>
+        ) : (
+          filtered.map((item, idx) => (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, delay: Math.min(idx * 0.03, 0.18), ease: ADMIN_EASE }}
+              className="group flex flex-col justify-between gap-4 p-4 sm:p-5 transition-colors hover:bg-[#FAFAFA] sm:flex-row sm:items-center"
+            >
+              <div className="flex min-w-0 items-center gap-4">
+                <MediaThumb
+                  src={item.image}
+                  alt={item.name}
+                  className="h-14 w-20 rounded-lg"
+                />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#737373]">
+                    <StatusText
+                      tone={item.isPublished ? 'positive' : 'warning'}
+                      label={item.isPublished ? 'published' : 'unpublished'}
+                    />
+                    <span aria-hidden="true">·</span>
+                    <span>{item.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">
+                      Order {item.displayOrder || idx + 1}
+                    </span>
+                    {item.isFeatured && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <StatusText tone="dark" label="Featured" />
+                      </>
+                    )}
+                  </div>
+                  <p className="mt-1 font-display text-base font-semibold tracking-tight text-[#0A0A0A] truncate">
+                    {item.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#525252] line-clamp-1">
+                    {item.shortDescription}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setEditing(item)}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#E6E6E2] bg-white px-3 py-1.5 text-xs font-medium text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] cursor-pointer whitespace-nowrap"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  <span>Edit</span>
+                </button>
+                <ConfirmDeleteButton onConfirm={() => handleDelete(item.id)} />
+              </div>
+            </motion.div>
+          ))
+        )}
+      </div>
+
+      <AdminEditorDrawer
+        open={Boolean(editing)}
+        title={editing?.id ? 'Edit Product' : 'New Product'}
+        subtitle={editing?.slug ? `/products → ${editing.slug}` : undefined}
+        onClose={() => setEditing(null)}
+        onSubmit={handleSave}
+        saving={saving}
+        saveLabel="Save Product"
+      >
+        {editing && (
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-medium text-[#262626]">Product Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editing.name}
+                  onChange={(e) =>
+                    setEditing({
+                      ...editing,
+                      name: e.target.value,
+                      slug: editing.id ? editing.slug : makeSlug(e.target.value),
+                    })
+                  }
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#262626]">Slug *</label>
+                <input
+                  type="text"
+                  required
+                  value={editing.slug}
+                  onChange={(e) => setEditing({ ...editing, slug: makeSlug(e.target.value) })}
+                  className={monoInputClass}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#262626]">
+                Short Description *
+              </label>
+              <input
+                type="text"
+                required
+                value={editing.shortDescription}
+                onChange={(e) => setEditing({ ...editing, shortDescription: e.target.value })}
+                placeholder="One or two sentences shown on the product card."
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#262626]">
+                Detailed Description
+              </label>
+              <textarea
+                rows={4}
+                value={editing.description}
+                onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                className={textareaClass}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <ImageInputField
+                label="Product Thumbnail / Cover"
+                value={editing.image}
+                onChange={(image) => setEditing({ ...editing, image })}
+                previewClassName="h-14 w-20 rounded-lg"
+              />
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-[#262626]">
+                    Category *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editing.category}
+                    onChange={(e) => setEditing({ ...editing, category: e.target.value })}
+                    placeholder="e.g. SaaS, E-Commerce, AI Tool"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#262626]">
+                    Landing Page URL *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editing.landingPageUrl}
+                    onChange={(e) =>
+                      setEditing({ ...editing, landingPageUrl: e.target.value })
+                    }
+                    placeholder="/products/slug or https://..."
+                    className={monoInputClass}
+                  />
+                  <p className="mt-1 text-[11px] text-[#737373]">
+                    Internal paths open in-app; external URLs open in a new tab.
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#262626]">
+                  Technology Tags (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={editing.technologies.join(', ')}
+                  onChange={(e) =>
+                    setEditing({
+                      ...editing,
+                      technologies: e.target.value
+                        .split(',')
+                        .map((t) => t.trim())
+                        .filter(Boolean),
+                    })
+                  }
+                  placeholder="React, Node.js, MongoDB"
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 rounded-xl border border-[#E6E6E2] bg-[#FAFAFA] p-4">
+                <label className="inline-flex items-center gap-2 text-xs text-[#262626] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editing.isPublished}
+                    onChange={(e) =>
+                      setEditing({ ...editing, isPublished: e.target.checked })
+                    }
+                    className="h-4 w-4 rounded accent-[#0A0A0A]"
+                  />
+                  <span>Published (visible on public site)</span>
+                </label>
+                <label className="inline-flex items-center gap-2 text-xs text-[#262626] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editing.isFeatured}
+                    onChange={(e) =>
+                      setEditing({ ...editing, isFeatured: e.target.checked })
+                    }
+                    className="h-4 w-4 rounded accent-[#0A0A0A]"
+                  />
+                  <span>Featured badge</span>
+                </label>
+                <div className="flex items-center gap-2 text-xs text-[#262626]">
+                  <span>Display Order:</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={editing.displayOrder}
+                    onChange={(e) =>
+                      setEditing({ ...editing, displayOrder: Number(e.target.value) })
+                    }
+                    className="h-9 w-20 rounded-lg border border-[#D4D4D0] px-2 font-mono text-xs tabular-nums"
+                  />
+                </div>
               </div>
             </div>
           </>
